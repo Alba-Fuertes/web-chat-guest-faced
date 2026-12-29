@@ -799,6 +799,109 @@ body.clean #showPanel:hover, body.clean #showPanel:focus-visible, body.clean #st
 #screen.kb-open[data-look="modern"] .foot { padding-bottom: 8px; }
 #screen.kb-android #homebar { display: none; }
 
+/* ===== The in-chat rich UI: the rating inside its question, and the form card (src/rich.js) =====
+   Alba, 24 December 2026: closer to her Figma designs, with the combined shape and no shadows, the light square behind the rating numbers, no Skip button, and the alignment and the text weights as drawn.
+   Her frames are in the Webchat file, section 56:3737 (read with qa-tools/out/iteration-v3-ratings-style.py). The question is a grey bubble with its top corners at 20 px and a straight bottom. Flush under it sits a white card with a 1 px line on the sides and the bottom only, no shadow, and corners 0 0 20 6 (the 6 px tail is on the avatar's side).
+   The values are the frames' own and they are the tokens of this file: #EFF1F1 is --n95, #191C1D --n10, #444748 --n30, #5C5F5F --n40, #D2DCF9 --b90, #0F2970 --b20, #F6F8FE --b98, #00522C --ok-ink, #BC0F2E --err, and the line rgba(17,17,17,.10) is --hair.
+   Text styles of the frames: Regular 12/17 (the prompt, the two ends, "Answer was sent"), Regular 14/21 (the question, the body), Bold 16/22 (the title of the thanks and of the failure), SemiBold 16/22 (the numbers), SemiBold 14/20 (the buttons).
+   Touch targets: the chips and the buttons are drawn as designed (42 px high for a chip, 38 px for a button) inside a box of 48 px (44 px for a button). The answers of a form are V2's Checkbox and Radio in menu item rows of 48 px (Alba, 24 December, thirty-second and thirty-third messages), with no ring; Next and Send in the form are 44 px boxes. The box has a 3 px transparent border and the fill stops at the padding edge (background-clip: padding-box), the line is an inset ring: the way the quick replies are built, so the box is the target, the focus ring wraps it, the contrast check reads the real fill, and the Figma export builds the shape inside an empty frame.
+   The 3 px of the ring are not given back with a negative margin (the Figma export could only place that with fixed positions): next to a box the padding and the gaps of the card are 3 px smaller, and the lines of text beside it take the 3 px as padding, so the shape and the text keep the alignment of her frames.
+   The second look (style-gf2.css) changes the corners and the line heights; its colors arrive through the variables it sets. */
+
+/* the question and its card are one message, as wide as the row allows (her frames: the shape reaches the right edge of the list) */
+#screen .msg:has(.rwrap) .col { flex: 1 1 auto; max-width: 100%; }
+#screen .rwrap { display: flex; flex-direction: column; min-width: 0; }
+#screen[data-look] .msg:not(.guest) .rwrap > .bubble { padding: 12px 16px; font-size: 14px; line-height: 21px; border-radius: 0; border-start-start-radius: 20px; border-start-end-radius: 20px; }
+#screen .rcard, #screen .fcard { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 12px; border: 1px solid var(--hair); border-top: 0; border-radius: 0; border-end-end-radius: 20px; border-end-start-radius: 6px; background: var(--surface); color: var(--n10); box-shadow: none; }
+/* the cards that hold a box with a ring: 12 px of padding and gap, less the 3 px of the ring where a box is */
+#screen .rcard[data-state="ask"] { gap: 3px; padding: 12px 9px 9px; }
+#screen .rcard[data-state="ask"] .rin { padding: 0 5px; }
+#screen :is(.rcard, .fcard)[data-state="failed"] { gap: 9px; padding: 12px 9px 9px; }
+#screen :is(.rcard, .fcard)[data-state="failed"] .rs { padding: 0 3px; }
+#screen :is(.rcard, .fcard)[data-state="failed"] .rdone { padding: 3px 3px 0; }
+#screen .fcard:is([data-state="open"], [data-state="sending"]) { gap: 3px; padding: 12px 0 8px; }   /* her example: no side padding on the card, the texts and the list take their own */
+#screen .fcard:is([data-state="open"], [data-state="sending"]) .rbtn { margin: 0 8px; border: 0; border-radius: 12px; background-clip: border-box; }   /* Next and Send in her example: a 44 px shape 8 px from the edges, with no ring (the box is the target) */
+
+/* the small grey line (Regular 12/17): the prompt, "Answer was sent", the progress of the form */
+#screen .rs, #screen .rp { font-size: 12px; line-height: 17px; color: var(--n40); }
+
+/* the rating: the prompt, the two ends above the row, then five chips */
+#screen .rin { display: flex; flex-direction: column; gap: 12px; padding: 0 2px; }
+#screen .ends { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; line-height: 17px; color: var(--n10); }
+#screen .ends span { min-width: 0; overflow-wrap: anywhere; }
+#screen .ends span:last-child { text-align: end; }
+#screen .scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }   /* the boxes touch sideways: the 3 px ring of each box makes the 6 px gap of the frame */
+#screen .cell { min-height: 48px; padding: 5px; border: 3px solid transparent; border-radius: 15px; background-color: var(--surface); background-clip: padding-box; box-shadow: inset 0 0 0 1px var(--brand-ink); color: var(--b20); font: 600 16px/22px var(--font); transition: background-color 120ms var(--ease); }
+#screen .cell .n { display: grid; place-items: center; height: 32px; border-radius: 8px; background: var(--b90); color: var(--b20); }
+#screen .cell:hover, #screen .cell:focus-visible { background-color: var(--b98); box-shadow: inset 0 0 0 2px var(--b20); }   /* her first chip: a 2 px line in the dark tone and the lightest fill */
+#screen .cell:active { background-color: var(--b95); }
+#screen .cell:focus-visible { outline-offset: 0; }   /* the chips are 6 px apart: the ring fills the gap and does not run over the next chip */
+
+/* the thanks and the failure: a bold title (with a tick for the thanks), then the body */
+#screen .rdone { display: flex; flex-direction: column; gap: 6px; outline: none; }
+#screen .rok { display: flex; align-items: center; gap: 12px; color: var(--ok-ink); }
+#screen .rok b { font-size: 16px; line-height: 22px; font-weight: 700; }
+#screen .rok svg.i { width: 24px; height: 24px; }
+#screen .rok.rfail { color: var(--err); }
+#screen .rb { margin: 0; font-size: 14px; line-height: 21px; color: var(--n30); }
+
+/* buttons: Try again is her outlined button (white, a 1 px line in the ink, 12 px corners, SemiBold 14/20); Next and Send are the same shape in the main color */
+#screen .rbtn { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 13px; border: 3px solid transparent; border-radius: 15px; background-color: var(--surface); background-clip: padding-box; box-shadow: inset 0 0 0 1px var(--n10); color: var(--n10); font: 600 14px/20px var(--font); }
+#screen .rbtn:hover { background-color: color-mix(in srgb, var(--n10) 6%, var(--surface)); }
+#screen .rbtn:active { background-color: color-mix(in srgb, var(--n10) 12%, var(--surface)); }
+#screen .rbtn.primary { background-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); color: var(--on-brand); }
+#screen .rbtn.primary:hover { background-image: linear-gradient(rgba(0, 0, 0, .05), rgba(0, 0, 0, .05)); }
+#screen .rbtn.primary:active { background-image: linear-gradient(rgba(255, 255, 255, .05), rgba(255, 255, 255, .05)); }
+#screen[data-theme="dark"] .rbtn.primary { box-shadow: inset 0 0 0 1px var(--brand-edge); }
+#screen .rbtn:disabled, #screen .rbtn.primary:disabled { background-color: color-mix(in srgb, var(--n10) 8%, var(--surface)); background-image: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--n10) 20%, transparent); color: var(--n50); cursor: not-allowed; }
+
+/* the form card: it speaks the rating's language, with no design of its own to follow (Alba's frames have no form): the progress as the small grey line and a thin bar, a bold question, no shadow; the answers are V2's Checkbox and Radio (Alba, 24 December, thirty-second message) */
+#screen .f-head { display: flex; flex-direction: column; gap: 6px; padding: 0 12px 9px; }
+#screen .f-bar { height: 4px; border-radius: 2px; background: var(--hair); overflow: hidden; }
+#screen .f-bar i { display: block; height: 100%; border-radius: 2px; background: var(--brand-ink); }
+#screen .f-q { min-width: 0; margin: 0; padding: 0; border: 0; outline: none; }
+#screen .f-q legend { padding: 0 12px; margin-bottom: 8px; font-size: 16px; line-height: 22px; font-weight: 700; color: var(--n10); }
+#screen .opt { font-size: 12px; line-height: 17px; font-weight: 400; color: var(--n40); }
+#screen .f-hint { margin: 0 0 8px; padding: 0 12px; font-size: 12px; line-height: 17px; color: var(--n40); }
+/* the answers of a question are menu items (Alba's example, Webchat file, frame 95:4573): rows of 48 px with 12 px corners, no fill at rest, the menu's grey under the pointer, the second lightest step of the main color when chosen and the third when chosen and under the pointer.
+   In them, V2's Checkbox for several (an 18 px box with a 2 px line and 4 px corners, a tick on the main color when chosen) and its Radio for one (a 20 px ring with a 10 px dot), in a 24 px component next to the label, 12 px apart, as V2's Consent row has them (44 px high: 10 px above and below).
+   The row tells what is under the pointer, so V2's state circle (36 px, ink at 5 percent under the pointer, the main color at 12 percent pressed) is not drawn, as in her example; the keyboard draws V2's 2 px ring round the control. The line is the ink at 55 percent (3.5:1 on white). The real input covers the row, so the whole row is the target. The rating keeps its chips. */
+#screen .f-opts { display: flex; flex-direction: column; padding: 0 2px; }
+#screen .f-opt { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 8px; border-radius: 12px; color: var(--n10); font-size: 14px; line-height: 21px; cursor: pointer; transition: background-color 120ms var(--ease); }
+#screen .f-opt:hover { background: var(--menu-hover); }
+#screen .f-opt:active { background: var(--menu-press); }
+#screen .f-opt.on { background: var(--b95); }
+#screen .f-opt.on:hover, #screen .f-opt.on:active { background: var(--b90); }
+#screen .f-opt:has(input:disabled):hover { background: none; }
+#screen .f-opt.on:has(input:disabled):hover { background: var(--b95); }
+#screen .f-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+#screen .f-opt input:disabled { cursor: not-allowed; }
+#screen .f-ctl { position: relative; flex: none; display: grid; place-items: center; width: 24px; height: 24px; }
+#screen .f-ctl::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+#screen .f-opt:has(input:focus-visible) .f-ctl::before { box-shadow: inset 0 0 0 2px var(--brand-ink); }
+#screen .f-box, #screen .f-radio { position: relative; display: grid; place-items: center; border: 2px solid color-mix(in srgb, var(--n10) 55%, transparent); background: var(--surface); }
+#screen .f-box { width: 18px; height: 18px; border-radius: 4px; }
+#screen .f-radio { width: 20px; height: 20px; border-radius: 50%; }
+#screen .f-box svg.i { display: none; width: 14px; height: 14px; color: var(--surface); }
+#screen .f-dot { display: none; width: 10px; height: 10px; border-radius: 50%; background: var(--brand-ink); }
+#screen .f-opt.on .f-box { border-color: var(--brand-ink); background: var(--brand-ink); }
+#screen .f-opt.on .f-box svg.i { display: block; }
+#screen .f-opt.on .f-radio { border-color: var(--brand-ink); }
+#screen .f-opt.on .f-dot { display: block; }
+#screen .f-opt:has(input:disabled) :is(.f-box, .f-radio) { border-color: color-mix(in srgb, var(--n10) 20%, transparent); background: color-mix(in srgb, var(--n10) 8%, var(--surface)); }
+#screen .f-opt:has(input:disabled) .f-dot { background: color-mix(in srgb, var(--n10) 30%, transparent); }
+#screen .f-lab { flex: 1; min-width: 0; padding-top: 2px; overflow-wrap: anywhere; }
+#screen .f-tx { padding: 0 12px; }
+#screen .f-ta { display: block; width: 100%; min-height: 96px; padding: 10px 12px; border: 1px solid var(--field); border-radius: 12px; background: var(--surface); color: var(--n10); font: 400 14px/21px var(--font); resize: vertical; }
+#screen .f-ta:hover { border-color: var(--n10); }
+#screen .f-ta:focus-visible { outline: none; border-color: var(--brand-ink); box-shadow: 0 0 0 1px var(--brand-ink); }
+#screen .f-ta::placeholder { color: var(--n40); opacity: 1; }   /* the browser's grey placeholder is 3.3:1 on the dark panel; the message box uses this token too */
+#screen .f-cnt { margin-top: 4px; padding-bottom: 9px; text-align: end; font-size: 12px; line-height: 17px; color: var(--n40); }
+#screen .f-sum { margin: 0; }
+#screen .f-sum dt { margin-top: 10px; font-size: 12px; line-height: 17px; color: var(--n40); }
+#screen .f-sum dt:first-child { margin-top: 0; }
+#screen .f-sum dd { margin: 2px 0 0; font-size: 14px; line-height: 21px; color: var(--n10); overflow-wrap: anywhere; }
+
 /* ===== The second look: Guest Faced V2 =====
    Alba, 24 December 2026: "second look next to the current one", on the chat, the landing and the previews of the settings pages (not the settings pages themselves), compatible with as many components of the
    Guest Faced V2 system as possible (chips, header, icon buttons, snackbar, titles) and with a matching look and feel for what V2 lacks. The look is a layer over the same structure: every rule starts with
@@ -858,55 +961,15 @@ body.clean #showPanel:hover, body.clean #showPanel:focus-visible, body.clean #st
 #screen[data-skin="gf2"][data-look] .l-list:not(.links) .l-row .tt { font-size: 16px; line-height: 24px; font-weight: 400; color: var(--n10); }
 #screen[data-skin="gf2"][data-look] :is(.dv-desk, .dv-tland) .l-panel { border-radius: 16px; }   /* a card on a computer and a tablet held across: V2 Tile 1:1785 (16 px). A sheet keeps its 24 px top corners (V2 Modal 159:6920) */
 
-/* ===== the rating inside its question and the form card (src/gf2.js) =====
-   Cards of V2's tile kind: 12 px corners, a line of ink at 20 percent, the small shadow. The cells of the scale are rounded squares of 48 px, so a rating is not a quick reply (a pill). */
-#screen[data-skin="gf2"] .msg:has(.rcard) .col, #screen[data-skin="gf2"] .msg:has(.fcard) .col { width: 88%; max-width: 88%; align-items: stretch; }
-#screen[data-skin="gf2"] .rcard, #screen[data-skin="gf2"] .fcard { margin-top: 6px; padding: 12px; border: 1px solid var(--hair-strong); border-radius: 12px; background: var(--surface); box-shadow: var(--soft); color: var(--n10); }
-#screen[data-skin="gf2"] .opt { font-size: 12px; line-height: 16px; font-weight: 400; color: var(--n40); }
-#screen[data-skin="gf2"] .rcard .rp { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 14px; line-height: 20px; }
-#screen[data-skin="gf2"] .scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
-#screen[data-skin="gf2"] .cell { min-width: 44px; min-height: 48px; padding: 0; border: 1px solid var(--field); border-radius: 12px; background: var(--surface); color: var(--n10); font: 600 20px/28px var(--font); display: grid; place-items: center; }
-#screen[data-skin="gf2"] .cell:hover { background: color-mix(in srgb, currentColor 6%, var(--surface)); }
-#screen[data-skin="gf2"] .cell:active { background: var(--b90); border-color: var(--brand-ink); }
-#screen[data-skin="gf2"] .cell:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
-#screen[data-skin="gf2"] .ends { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--n40); }
-#screen[data-skin="gf2"] .ract { display: flex; justify-content: flex-end; margin-top: 4px; }
-#screen[data-skin="gf2"] .glink { min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--brand-ink); font: 600 14px/20px var(--font); }
-#screen[data-skin="gf2"] .glink:hover { background: color-mix(in srgb, var(--brand) 8%, transparent); }
-#screen[data-skin="gf2"] .glink:disabled { color: var(--n50); cursor: not-allowed; background: none; }
-#screen[data-skin="gf2"] .gbtn { min-height: 40px; padding: 0 16px; border: 1px solid var(--brand-ink); border-radius: 12px; background: var(--surface); color: var(--brand-ink); font: 600 14px/20px var(--font); }
-#screen[data-skin="gf2"] .gbtn.primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
-#screen[data-skin="gf2"] .gbtn:disabled { background: color-mix(in srgb, var(--n10) 8%, transparent); border-color: color-mix(in srgb, var(--n10) 20%, transparent); color: var(--n50); cursor: not-allowed; }   /* V2 disabled button: ink at 8 percent, line at 20 percent */
-#screen[data-skin="gf2"][data-touch="1"] .gbtn, #screen[data-skin="gf2"][data-touch="1"] .glink { min-height: 48px; }
-#screen[data-skin="gf2"] .gbtn:focus-visible, #screen[data-skin="gf2"] .glink:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
-#screen[data-skin="gf2"] .ract .gbtn { margin-top: 8px; }
-#screen[data-skin="gf2"] .done { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 20px; outline: none; }
-#screen[data-skin="gf2"] .done b { font-weight: 600; }
-#screen[data-skin="gf2"] .done span { color: var(--n40); }
-#screen[data-skin="gf2"] .rcard[data-state="thanks"], #screen[data-skin="gf2"] .fcard[data-state="done"] { background: var(--ok-bg); border-color: transparent; box-shadow: none; }
-#screen[data-skin="gf2"] .rcard[data-state="thanks"] .done b, #screen[data-skin="gf2"] .fcard[data-state="done"] .done b { color: var(--ok-ink); }
-#screen[data-skin="gf2"] .rcard[data-state="failed"], #screen[data-skin="gf2"] .fcard[data-state="failed"] { background: var(--err-bg); border-color: transparent; box-shadow: none; }
-#screen[data-skin="gf2"] .rcard[data-state="failed"] .done b, #screen[data-skin="gf2"] .fcard[data-state="failed"] .done b { color: var(--err); }
-#screen[data-skin="gf2"] .rcard[data-state="skipped"] { background: var(--n95); border-color: transparent; box-shadow: none; }
-#screen[data-skin="gf2"] .f-title { font-size: 16px; line-height: 24px; font-weight: 600; }
-#screen[data-skin="gf2"] .f-prog { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--n40); }
-#screen[data-skin="gf2"] .f-bar { height: 4px; margin: 8px 0 12px; border-radius: 2px; background: var(--hair); overflow: hidden; }
-#screen[data-skin="gf2"] .f-bar i { display: block; height: 100%; border-radius: 2px; background: var(--brand); }
-#screen[data-skin="gf2"] .f-q { min-width: 0; margin: 0; padding: 0; border: 0; outline: none; }
-#screen[data-skin="gf2"] .f-q legend { margin-bottom: 8px; padding: 0; font-size: 14px; line-height: 20px; font-weight: 600; }
-#screen[data-skin="gf2"] .f-hint { margin: -4px 0 8px; font-size: 12px; line-height: 16px; color: var(--n40); }
-#screen[data-skin="gf2"] .f-opt { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 6px; padding: 8px 12px; border: 1px solid var(--field); border-radius: 12px; background: var(--surface); font-size: 14px; line-height: 20px; cursor: pointer; }
-#screen[data-skin="gf2"] .f-opt.on { border-color: var(--brand-ink); background: var(--b95); box-shadow: inset 0 0 0 1px var(--brand-ink); }
-#screen[data-skin="gf2"] .f-opt input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--brand); }
-#screen[data-skin="gf2"] .f-opt:has(input:focus-visible) { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
-#screen[data-skin="gf2"] .f-ta { width: 100%; min-height: 88px; padding: 12px; border: 1px solid var(--field); border-radius: 12px; background: var(--surface); color: var(--n10); font: 400 14px/20px var(--font); resize: vertical; }
-#screen[data-skin="gf2"] .f-ta:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
-#screen[data-skin="gf2"] .f-ta::placeholder { color: var(--n40); opacity: 1; }   /* the browser's grey placeholder is 3.3:1 on the dark panel; the message box uses this token too */
-#screen[data-skin="gf2"] .f-cnt { margin-top: 4px; text-align: end; font-size: 12px; line-height: 16px; color: var(--n40); }
-#screen[data-skin="gf2"] .f-act { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; }
-#screen[data-skin="gf2"] .f-sum { display: grid; gap: 8px; margin: 12px 0 0; }
-#screen[data-skin="gf2"] .f-sum dt { font-size: 12px; line-height: 16px; color: var(--n40); }
-#screen[data-skin="gf2"] .f-sum dd { margin: 0; font-size: 14px; line-height: 20px; }
+/* ===== the in-chat rich UI in the second look (src/rich.js, drawn by src/style-rich.css) =====
+   Alba, 24 December 2026: closer to her Figma designs "while still using the styles from the Guest Faced V2". The shape, the states and the weights are the ones of her frames and of the current look: the combined shape without shadows, the light square behind the numbers, no Skip button.
+   What V2 decides is changed here: the corners (12 px, and a 4 px tail where the current look has 20 and 6), the Caption (12/16), Body 2 (14/20) and Body 1 (16/24) line heights, and the padding of its bubble. Its ink, its line and its feedback colors arrive through the variables set at the top of this file. */
+#screen[data-skin="gf2"][data-look] .msg:not(.guest) .rwrap > .bubble { padding: 10px 14px; line-height: 20px; border-radius: 0; border-start-start-radius: 12px; border-start-end-radius: 12px; }
+#screen[data-skin="gf2"] .rcard, #screen[data-skin="gf2"] .fcard { border-end-end-radius: 12px; border-end-start-radius: 4px; }
+#screen[data-skin="gf2"] .f-opt { border-radius: 8px; }   /* the answers are menu items, and V2's menu items have 8 px corners */
+#screen[data-skin="gf2"] :is(.rs, .rp, .ends, .opt, .f-hint, .f-cnt, .f-sum dt) { line-height: 16px; }
+#screen[data-skin="gf2"] :is(.rb, .f-opt, .f-ta, .f-sum dd) { line-height: 20px; }
+#screen[data-skin="gf2"] :is(.rok b, .f-q legend, .cell) { line-height: 24px; }
 
 
 /* ---------- Settings section (settings.js) ---------- */
@@ -1108,10 +1171,10 @@ const N = EV.length - 1, LIVE_STOP = 11;
 
 /* ---------- state ---------- */
 const S = { lang: 'en', device: 'phone', orient: 'land', llinks: 2, brand: '#1D4ED8', greeting: true, greetingText: '', headerText: '', notes: true, keys: false, p2: false, photo: false, names: true, clean: false,
-  token: 0, scene: 0, panelHold: false, selectedAtPress: null, tweaking: false, pending: false, force: false, editorLoading: false, look: 'modern', skin: 'current', brandCustom: false, enter: false, seen: new Set(), seenInit: false, layout: 'c', theme: 'light', lch: 4, lpage: 'one', fromGroup: false, q: '', hmenu: false, muted: false, expanded: false, lphoto: 'sample', ownPhoto: null, langMenu: false, focus: null, resetScroll: false, chatOpen: false, launcherShow: false, greetingShow: false, unread: 0, load: 'ready', notice: null, menuOpen: false, upload: null, error: null,
+  token: 0, scene: 0, panelHold: false, selectedAtPress: null, tweaking: false, pending: false, force: false, editorLoading: false, look: 'modern', skin: 'current', rich: false, brandCustom: false, enter: false, seen: new Set(), seenInit: false, layout: 'c', theme: 'light', lch: 4, lpage: 'one', fromGroup: false, q: '', hmenu: false, muted: false, expanded: false, lphoto: 'sample', ownPhoto: null, langMenu: false, focus: null, resetScroll: false, chatOpen: false, launcherShow: false, greetingShow: false, unread: 0, load: 'ready', notice: null, menuOpen: false, upload: null, error: null,
   msgs: [], chips: null, typing: null, draft: '', evt: 0, toast: null, longMsg: false, longScene: false, touch: true, kb: 'ios', kbOpen: false, kbAnim: false, kbShift: false, rmOpen: new Set(), taSH: 0, taFlashUntil: 0 };
 function reset() {
-  Object.assign(S, { mode: 'guest', token: S.token + 1, seen: new Set(), seenInit: false, enter: false, langMenu: false, resetScroll: true, chatOpen: false, launcherShow: false, greetingShow: false, unread: 0, load: 'ready', notice: null, menuOpen: false, lpage: 'one', fromGroup: false, q: '', hmenu: false, muted: false, expanded: false,
+  Object.assign(S, { mode: 'guest', rich: false, token: S.token + 1, seen: new Set(), seenInit: false, enter: false, langMenu: false, resetScroll: true, chatOpen: false, launcherShow: false, greetingShow: false, unread: 0, load: 'ready', notice: null, menuOpen: false, lpage: 'one', fromGroup: false, q: '', hmenu: false, muted: false, expanded: false,
     upload: null, error: null, msgs: [], chips: null, typing: null, draft: '', evt: 0, toast: null, longScene: false, kbOpen: false, kbAnim: false, kbShift: false, rmOpen: new Set() });
 }
 function t(k, v = {}) {
@@ -1187,13 +1250,13 @@ const BRAND_DEFAULT = '#1D4ED8';
 /* The second look, Guest Faced V2 (Alba, 24 December: "second look next to the current one"): a layer over the same structure, with the tokens and the shapes of the Guest Faced DS v2 file. Its main color is #1E40AF and the hotel's color replaces it as before. */
 const BRAND_V2 = '#1E40AF';
 const brandDefault = () => S.skin === 'gf2' ? BRAND_V2 : BRAND_DEFAULT;
-function setSkin(v) { const s = v === 'gf2' ? 'gf2' : 'current'; if (S.skin === s) return; S.skin = s; if (!S.brandCustom) applyBrand(brandDefault()); syncPanel(); if (S.chatOpen && S.scene > 0 && S.mode !== 'settings') { if (typeof GF !== 'undefined') GF.entering = true; try { go(S.scene); } finally { if (typeof GF !== 'undefined') GF.entering = false; } } else render(); }
+function setSkin(v) { const s = v === 'gf2' ? 'gf2' : 'current'; if (S.skin === s) return; S.skin = s; if (!S.brandCustom) applyBrand(brandDefault()); syncPanel(); if (S.chatOpen && S.scene > 0 && S.mode !== 'settings') go(S.scene); else render(); }
 
 /* ---------- conversation builder ---------- */
 const clock = i => (i >= 12 ? '09:12' : '10:' + String(40 + i).padStart(2, '0'));
 function pushEvent(msgs, i) {
   const e = EV[i], x = X[S.lang], tm = clock(i);
-  if (S.skin === 'gf2' && ((e.a === 'guest' && e.rate) || (e.a === 'auto' && e.k === 'thanks'))) {   /* the answer and the thanks are inside the question's card (src/gf2.js) */
+  if (richOn() && ((e.a === 'guest' && e.rate) || (e.a === 'auto' && e.k === 'thanks'))) {   /* the answer and the thanks are inside the question's card (src/rich.js) */
     if (e.rate) { const q = [...msgs].reverse().find(z => z.kind === 'ratingq'); if (q) q.rated = e.rate; }
     return;
   }
@@ -1218,7 +1281,7 @@ function buildTo(n) {
 }
 const chipsFor = n => (n === 2 ? 'quick' : n === 9 ? 'rating' : null);
 function base(n, extra = {}) {
-  reset(); S.chatOpen = true; S.launcherShow = true; S.load = 'ready'; S.msgs = buildTo(n); S.evt = n; S.chips = chipsFor(n); Object.assign(S, extra); if (S.longMsg || S.longScene) addLong();
+  reset(); S.rich = !!extra.rich; S.chatOpen = true; S.launcherShow = true; S.load = 'ready'; S.msgs = buildTo(n); S.evt = n; S.chips = chipsFor(n); Object.assign(S, extra); if (S.longMsg || S.longScene) addLong();
 }
 
 /* ---------- playback ---------- */
@@ -1228,7 +1291,7 @@ const announce = s => { const l = $('#live'); if (l) l.textContent = s; };
 function markSeen() { const last = [...S.msgs].reverse().find(m => m.who === 'guest'); if (last && last.status !== 'failed') { last.status = 'seen'; last.seenAt = clock(S.evt + 1); } }
 async function playEvent(i, o = {}, tok = S.token) {
   const e = EV[i], x = X[S.lang], tm = clock(i);
-  if (S.skin === 'gf2' && ((e.a === 'guest' && (o.rate || e.rate)) || (e.a === 'auto' && e.k === 'thanks'))) {   /* the second look: no bubble for the rating and no thanks message, the card holds both */
+  if (richOn() && ((e.a === 'guest' && (o.rate || e.rate)) || (e.a === 'auto' && e.k === 'thanks'))) {   /* the rich cards: no bubble for the rating and no thanks message, the card holds both */
     if (e.a === 'guest') { const q = [...S.msgs].reverse().find(z => z.kind === 'ratingq'); if (q) q.rated = o.rate || e.rate; S.chips = null; } S.evt = i; render(); return;
   }
   if (e.a === 'guest') {
@@ -1300,11 +1363,11 @@ function statusMeta(m, isLast) {
   return '';
 }
 function bubbleHTML(m) {
-  if (S.skin === 'gf2' && typeof gf2Bubble === 'function') { const g = gf2Bubble(m); if (g) return g; }   /* the rating inside its question and the form card of the second look (src/gf2.js) */
+  { const g = typeof richBubble === 'function' ? richBubble(m) : ''; if (g) return g; }   /* the rating inside its question and the form card (src/rich.js): in the second look, and in the scenes of the group In-chat rich UI */
   if (m.kind === 'photo') return `<div class="photo-msg" role="img" aria-label="${t('attach.sentPhoto')}">${PHOTO}</div>`;
   if (m.kind === 'file') return `<div class="file-msg">${ic('file')}<div><div class="nm">${esc(m.name)}</div><div class="sz">${esc(m.size)}</div></div></div>`;
   if (m.kind === 'location') return `<button class="map-msg" data-a="toast" data-m="map" aria-label="${LOC.title}, ${t('location.shared')}, ${t('location.open')}"><span class="m">${ic('pin')}</span><span class="c"><span class="lt">${LOC.title}</span><span class="lu">${LOC.url}</span></span></button>`;   /* the card is the link, as in WhatsApp: the title of the place and, under it, the address of the link, cut with an ellipsis where it does not fit (Alba, 23 December) */
-  if (m.kind === 'unsupported' || m.kind === 'form') return `<div class="bubble fallback">${t('fallback.unsupported')}</div>`;   /* the current look has no form card: it says so as it does for any message it cannot show */
+  if (m.kind === 'unsupported' || m.kind === 'form') return `<div class="bubble fallback">${t('fallback.unsupported')}</div>`;   /* outside the rich cards a form has no drawing: it says so as it does for any message it cannot show */
   if (m.text.length >= LONG_MIN) { const open = S.rmOpen.has(m.id); return `<div class="bubble long ${open ? 'open' : ''}"><div class="txt" id="t-${m.id}">${esc(m.text)}</div><button class="rm" data-a="rm" data-id="${m.id}" aria-expanded="${open}" aria-controls="t-${m.id}">${t(open ? 'rm.less' : 'rm.more')}</button></div>`; }   /* from 2,500 characters (the most a guest can send is 4,000) the bubble shows its first 10 lines and Read more (Alba, 24 December) */
   return `<div class="bubble ${m.bad ? 'bad' : ''}">${esc(m.text)}</div>`;
 }
@@ -1334,7 +1397,7 @@ function msgsHTML() {
     else if (first && who === 'bot' && S.p2) label = t('p2.assistant');
     let meta = '';
     if (who === 'guest') meta = statusMeta(m, m === lastGuest);
-    else if (lastOfGroup) meta = m.rated && S.skin !== 'gf2' ? `<div class="past">${t('past.rating', { count: m.rated })}</div>` : `<div class="meta">${m.time}</div>`;
+    else if (lastOfGroup) meta = m.rated && !richOn() ? `<div class="past">${t('past.rating', { count: m.rated })}</div>` : `<div class="meta">${m.time}</div>`;
     h += `<div class="msg ${who === 'guest' ? 'guest' : ''} ${first ? 'gap' : ''} ${follow ? 'follow' : ''} ${m.status === 'failed' ? 'failed' : ''} ${S.seen.has(m.id) ? '' : 'new'}">${who !== 'guest' ? (lastOfGroup ? avatar(who) : '<span class="slot"></span>') : ''}<div class="col">${label ? `<div class="who">${esc(label)}</div>` : ''}${bubbleHTML(m)}${meta}</div></div>`;
     prev = m;
   });
@@ -1343,7 +1406,7 @@ function msgsHTML() {
 }
 function chipsHTML() {
   if (!S.chips) return '';
-  if (S.skin === 'gf2' && S.chips === 'rating') return '';   /* in the second look the scale is inside the question */
+  if (richOn() && S.chips === 'rating') return '';   /* with the rich cards the scale is inside the question */
   const items = S.chips === 'rating' ? [1, 2, 3, 4, 5].map(n => `<button class="chip" data-a="chip" data-i="${n}"><span class="num">${n}</span>${t('rating.' + n)}</button>`)
     : X[S.lang].chips.map((c, i) => `<button class="chip" data-a="chip" data-i="${i}">${esc(c)}</button>`);
   return `<div class="chips" role="group" aria-label="${t('chips.group')}">${items.join('')}</div>`;
@@ -1738,7 +1801,7 @@ function lookNotesHTML() {
   return `<details class="lnotes" data-k="look" ${S.lookNotesOpen ? 'open' : ''}><summary>${L.n}</summary><p style="margin:6px 0 0">${L.what}</p><h4>What it does</h4><ul>${li(L.items)}</ul><h4>Watch out for</h4><ul>${li(L.watch)}</ul></details>`;
 }
 function buildPanel() {
-  const groups = ['Flow', 'Extra actions', 'Errors', 'Landing variants', 'Phase 2 menu', 'Settings page', 'Second look (Guest Faced V2)']; let list = '';
+  const groups = ['Flow', 'Extra actions', 'Errors', 'Landing variants', 'Phase 2 menu', 'Settings page', 'In-chat rich UI']; let list = '';
   groups.forEach(g => { list += `<h2>${g}</h2><div class="scenes">`; SC.forEach((s, i) => { if (s.g === g) list += `<button class="scene" data-scene="${i}"><span class="n">${i + 1}</span><span>${s.t}</span></button>`; }); list += '</div>'; });
   const fold = (id, icon) => `<button class="p-toggle" data-p="fold" data-v="${id}" aria-controls="${id}Body" aria-expanded="true">${ic(icon, 'sm')}</button>`;
   /* Left panel: what changes how the prototype looks (view, landing, what to show, tools, hotel settings). Right panel: where you are (the scenes) and what each one is about (the descriptions).
@@ -3154,147 +3217,134 @@ SC.push(
     fn: settingsFn('b', 'createDone') }
 );
 
-/* ===== The second look, Guest Faced V2: its new components and its scenes (Alba, 24 December 2026) =====
-   The look itself is CSS (src/style-gf2.css). This file holds what V2 does not have and what the benchmark of the in-chat inputs asks for:
-   - the rating inside its question (the benchmark's option A, Alba's ratings frames of the Webchat file, section 56:3737): five cells, "Optional" and Skip, then the thanks, the skipped line or the failed state inside the card;
-   - a form card inside a message (the benchmark's native card, phase 2): one question at a time, single choice, multiple choice and free text, a required and an optional cue, a read only summary and a failed state that keeps the answers.
-   The texts of the form, the Spanish of both, "Optional" and "Skip" are AI drafts and not reviewed (Alba reviews those marked so later). The English of the rating question, its prompt, the thanks, the recorded line and the failed state are hers (24 December: the typos "feedbak" and "Chose" are corrected).
+/* ===== The in-chat rich UI: the rating inside its question and the form card (Alba, 24 December 2026) =====
+   Both work in the current look and in the second look (Guest Faced V2): the markup is the same, src/style-rich.css draws it as Alba's ratings frames do (Webchat file, section 56:3737) and src/style-gf2.css gives it V2's corners and text styles.
+   The question and its card are one combined shape with no shadow: a grey bubble with its top corners rounded flows into a white card with a thin line. The numbers sit on a light square inside an outlined chip. No Skip button (Alba, 24 December). The answers of a form are V2's Checkbox and Radio components (Alba, 24 December, thirty-second message); the rating keeps its chips.
+   In the second look the rating is always drawn this way. In the current look the Flow keeps its strip of chips, and the scenes of the group "In-chat rich UI" turn the cards on for themselves (S.rich).
+   The English of the rating is hers, from the frames 54:2958, 55:3416 and 55:3560, with her typos corrected ("feedbak", "Chose", the spaces in "Your  4 /5"). The texts of the form, the Spanish of both and "Optional" are AI drafts and not reviewed (Alba reviews those marked so later).
    It is joined after settings.js, so its scenes come after the settings scenes and no scene number moves. */
 Object.assign(T.en, {
-  'gf.rate.prompt': 'Choose a rating from 1 to 5:', 'gf.rate.optional': 'Optional', 'gf.rate.skip': 'Skip', 'gf.rate.cell': '{n}, {word}',
-  'gf.rate.thanks': 'Thanks for your feedback!', 'gf.rate.recorded': 'Your {n}/5 rating has been recorded and shared with our Quality team.', 'gf.rate.skipped': 'You skipped this question.',
-  'gf.rate.failTitle': 'Something went wrong...', 'gf.rate.failBody': 'Your answer could not be sent. Please try submitting later.',
-  'gf.form.title': 'Help us prepare your arrival', 'gf.form.progress': 'Question {n} of {total}', 'gf.form.multiHint': 'Choose all that apply.', 'gf.form.placeholder': 'Write your answer',
-  'gf.form.q1': 'What time do you expect to arrive?', 'gf.form.q1.o1': 'Before 2 pm', 'gf.form.q1.o2': 'Between 2 pm and 6 pm', 'gf.form.q1.o3': 'After 6 pm',
-  'gf.form.q2': 'Which of these do you need?', 'gf.form.q2.o1': 'Airport transfer', 'gf.form.q2.o2': 'Extra pillows', 'gf.form.q2.o3': 'Late check-in', 'gf.form.q2.o4': 'Baby cot',
-  'gf.form.q3': 'Anything else we should know?', 'gf.form.next': 'Next', 'gf.form.send': 'Send', 'gf.form.sending': 'Sending...', 'gf.form.sent': 'Thanks, your answers were sent.', 'gf.form.skipped': 'Skipped',
-  'gf.form.failTitle': 'Your answers could not be sent', 'gf.form.failBody': 'Your answers are kept here. Please try again.'
+  'rich.rate.prompt': 'Choose a rating from 1 to 5:', 'rich.rate.cell': '{n}, {word}', 'rich.rate.sent': 'Answer was sent', 'rich.rate.thanks': 'Thanks for your feedback!',
+  'rich.rate.recorded': 'Your {n}/5 rating has been recorded and shared with our Quality team.', 'rich.rate.failSmall': 'Something went wrong...', 'rich.rate.failTitle': 'Your answer could not be sent', 'rich.rate.failBody': 'Please try submitting later',
+  'rich.form.title': 'Help us prepare your arrival', 'rich.form.progress': 'Question {n} of {total}', 'rich.form.optional': 'Optional', 'rich.form.multiHint': 'Choose all that apply.', 'rich.form.placeholder': 'Write your answer',
+  'rich.form.q1': 'What time do you expect to arrive?', 'rich.form.q1.o1': 'Before 2 pm', 'rich.form.q1.o2': 'Between 2 pm and 6 pm', 'rich.form.q1.o3': 'After 6 pm',
+  'rich.form.q2': 'Which of these do you need?', 'rich.form.q2.o1': 'Airport transfer', 'rich.form.q2.o2': 'Extra pillows', 'rich.form.q2.o3': 'Late check-in', 'rich.form.q2.o4': 'Baby cot',
+  'rich.form.q3': 'Anything else we should know?', 'rich.form.next': 'Next', 'rich.form.send': 'Send', 'rich.form.sending': 'Sending...', 'rich.form.sentSmall': 'Answers were sent', 'rich.form.sent': 'Thanks for your answers!', 'rich.form.none': 'No answer',
+  'rich.form.failSmall': 'Something went wrong...', 'rich.form.failTitle': 'Your answers could not be sent', 'rich.form.failBody': 'Your answers are kept here. Please try again.'
 });
 Object.assign(T.es, {
-  'gf.rate.prompt': 'Elige una valoración del 1 al 5:', 'gf.rate.optional': 'Opcional', 'gf.rate.skip': 'Omitir', 'gf.rate.cell': '{n}, {word}',
-  'gf.rate.thanks': '¡Gracias por tu opinión!', 'gf.rate.recorded': 'Tu valoración de {n}/5 se ha registrado y compartido con nuestro equipo de Calidad.', 'gf.rate.skipped': 'Has omitido esta pregunta.',
-  'gf.rate.failTitle': 'Algo ha salido mal...', 'gf.rate.failBody': 'No se ha podido enviar tu respuesta. Inténtalo de nuevo más tarde.',
-  'gf.form.title': 'Ayúdanos a preparar tu llegada', 'gf.form.progress': 'Pregunta {n} de {total}', 'gf.form.multiHint': 'Elige todas las que quieras.', 'gf.form.placeholder': 'Escribe tu respuesta',
-  'gf.form.q1': '¿A qué hora esperas llegar?', 'gf.form.q1.o1': 'Antes de las 14:00', 'gf.form.q1.o2': 'Entre las 14:00 y las 18:00', 'gf.form.q1.o3': 'Después de las 18:00',
-  'gf.form.q2': '¿Cuáles de estos servicios necesitas?', 'gf.form.q2.o1': 'Traslado desde el aeropuerto', 'gf.form.q2.o2': 'Almohadas extra', 'gf.form.q2.o3': 'Llegada tardía', 'gf.form.q2.o4': 'Cuna',
-  'gf.form.q3': '¿Hay algo más que debamos saber?', 'gf.form.next': 'Siguiente', 'gf.form.send': 'Enviar', 'gf.form.sending': 'Enviando...', 'gf.form.sent': 'Gracias, tus respuestas se han enviado.', 'gf.form.skipped': 'Omitida',
-  'gf.form.failTitle': 'No se han podido enviar tus respuestas', 'gf.form.failBody': 'Tus respuestas se conservan aquí. Inténtalo de nuevo.'
+  'rich.rate.prompt': 'Elige una valoración del 1 al 5:', 'rich.rate.cell': '{n}, {word}', 'rich.rate.sent': 'Respuesta enviada', 'rich.rate.thanks': '¡Gracias por tu opinión!',
+  'rich.rate.recorded': 'Tu valoración de {n}/5 se ha registrado y compartido con nuestro equipo de Calidad.', 'rich.rate.failSmall': 'Algo ha salido mal...', 'rich.rate.failTitle': 'No se ha podido enviar tu respuesta', 'rich.rate.failBody': 'Inténtalo de nuevo más tarde',
+  'rich.form.title': 'Ayúdanos a preparar tu llegada', 'rich.form.progress': 'Pregunta {n} de {total}', 'rich.form.optional': 'Opcional', 'rich.form.multiHint': 'Elige todas las que quieras.', 'rich.form.placeholder': 'Escribe tu respuesta',
+  'rich.form.q1': '¿A qué hora esperas llegar?', 'rich.form.q1.o1': 'Antes de las 14:00', 'rich.form.q1.o2': 'Entre las 14:00 y las 18:00', 'rich.form.q1.o3': 'Después de las 18:00',
+  'rich.form.q2': '¿Cuáles de estos servicios necesitas?', 'rich.form.q2.o1': 'Traslado desde el aeropuerto', 'rich.form.q2.o2': 'Almohadas extra', 'rich.form.q2.o3': 'Llegada tardía', 'rich.form.q2.o4': 'Cuna',
+  'rich.form.q3': '¿Hay algo más que debamos saber?', 'rich.form.next': 'Siguiente', 'rich.form.send': 'Enviar', 'rich.form.sending': 'Enviando...', 'rich.form.sentSmall': 'Respuestas enviadas', 'rich.form.sent': '¡Gracias por tus respuestas!', 'rich.form.none': 'Sin respuesta',
+  'rich.form.failSmall': 'Algo ha salido mal...', 'rich.form.failTitle': 'No se han podido enviar tus respuestas', 'rich.form.failBody': 'Tus respuestas se conservan aquí. Inténtalo de nuevo.'
 });
-const GF = { rateFail: false, formFail: false, entering: false };   /* the two switches make the next send fail (a scene could set them); entering is true while the Look switch draws a scene again, so the scene does not force the look back */
+const RICH = { rateFail: false, formFail: false };   /* the two switches make the next send fail (a scene or a test can set them) */
+function richOn() { return S.skin === 'gf2' || !!S.rich; }   /* the cards are drawn in the second look, and in the current look only in the scenes of the group "In-chat rich UI" (they set S.rich through base()) */
 const lastRatingQ = () => [...S.msgs].reverse().find(z => z.kind === 'ratingq');
-function useV2() { if (GF.entering || S.skin === 'gf2') return; S.skin = 'gf2'; if (!S.brandCustom) applyBrand(BRAND_V2); syncPanel(); }   /* the scenes of the second look open in it */
 const FORM_QS = [{ type: 'single', req: true, n: 3 }, { type: 'multi', req: false, n: 4 }, { type: 'text', req: false }];
 const FORM_MAX = 500;
 const formAnswered = (f, i) => (FORM_QS[i].type === 'text' ? String(f.ans[i]).trim().length > 0 : f.ans[i].length > 0);
-const formText = (f, i) => (!formAnswered(f, i) ? t('gf.form.skipped') : FORM_QS[i].type === 'text' ? String(f.ans[i]).trim() : f.ans[i].map(k => t(`gf.form.q${i + 1}.o${k + 1}`)).join(', '));
+const formCanGo = (f, i) => !FORM_QS[i].req || formAnswered(f, i);   /* an optional question can be left empty: Next goes on without an answer, there is no Skip button */
+const formText = (f, i) => (!formAnswered(f, i) ? t('rich.form.none') : FORM_QS[i].type === 'text' ? String(f.ans[i]).trim() : f.ans[i].map(k => t(`rich.form.q${i + 1}.o${k + 1}`)).join(', '));
 const formMsg = (o = {}) => ({ id: 'form1', who: 'agent', kind: 'form', time: clock(Math.max(S.evt, 2)), form: Object.assign({ step: 0, ans: [[], [], ''], state: 'open' }, o) });
 
 /* ---------- the rating inside its question ---------- */
-function gf2RatingHTML(m) {
-  const q = `<div class="bubble">${esc(X[S.lang].ratingQ)}</div>`;
-  if (m.rated) return q + `<div class="rcard" data-state="thanks"><div class="done" role="status" tabindex="-1"><b>${t('gf.rate.thanks')}</b> <span>${t('gf.rate.recorded', { n: m.rated })}</span></div></div>`;
-  if (m.skipped) return q + `<div class="rcard" data-state="skipped"><div class="done" role="status" tabindex="-1"><span>${t('gf.rate.skipped')}</span></div></div>`;
-  if (m.state === 'failed') return q + `<div class="rcard" data-state="failed"><div class="done" role="alert" tabindex="-1"><b>${t('gf.rate.failTitle')}</b> <span>${t('gf.rate.failBody')}</span></div><div class="ract"><button class="gbtn" data-a="rate-retry">${t('action.retry')}</button></div></div>`;
-  if (S.chips !== 'rating' || m !== lastRatingQ()) return q;
-  const pid = 'rp-' + m.id, cells = [1, 2, 3, 4, 5].map(n => `<button class="cell" data-a="rate" data-i="${n}" aria-label="${t('gf.rate.cell', { n, word: t('rating.' + n) })}">${n}</button>`).join('');
-  return q + `<div class="rcard" data-state="ask"><div class="rp"><span id="${pid}">${t('gf.rate.prompt')}</span> <span class="opt">${t('gf.rate.optional')}</span></div><div class="scale" role="group" aria-labelledby="${pid}">${cells}</div>`
-    + `<div class="ends"><span>1 - ${t('rating.1')}</span><span>5 - ${t('rating.5')}</span></div><div class="ract"><button class="glink" data-a="rate-skip">${t('gf.rate.skip')}</button></div></div>`;
+function richRatingHTML(m) {
+  const q = `<div class="bubble">${esc(X[S.lang].ratingQ)}</div>`, wrap = card => `<div class="rwrap">${q}${card}</div>`;
+  if (m.rated) return wrap(`<div class="rcard" data-state="thanks"><div class="rs">${t('rich.rate.sent')}</div><div class="rdone" role="status" tabindex="-1"><div class="rok"><b>${t('rich.rate.thanks')}</b>${ic('check')}</div><p class="rb">${t('rich.rate.recorded', { n: m.rated })}</p></div></div>`);
+  if (m.state === 'failed') return wrap(`<div class="rcard" data-state="failed"><div class="rs">${t('rich.rate.failSmall')}</div><div class="rdone" role="alert" tabindex="-1"><div class="rok rfail"><b>${t('rich.rate.failTitle')}</b></div><p class="rb">${t('rich.rate.failBody')}</p></div><button class="rbtn" data-a="rate-retry">${t('action.retry')}</button></div>`);
+  if (S.chips !== 'rating' || m !== lastRatingQ()) return q;   /* an old question the guest did not answer: only the question */
+  const pid = 'rp-' + m.id, cells = [1, 2, 3, 4, 5].map(n => `<button class="cell" data-a="rate" data-i="${n}" aria-label="${t('rich.rate.cell', { n, word: t('rating.' + n) })}"><span class="n">${n}</span></button>`).join('');
+  return wrap(`<div class="rcard" data-state="ask"><div class="rin"><div class="rp" id="${pid}">${t('rich.rate.prompt')}</div><div class="ends"><span>1 - ${t('rating.1')}</span><span>5 - ${t('rating.5')}</span></div></div><div class="scale" role="group" aria-labelledby="${pid}">${cells}</div></div>`);
 }
-async function gf2Rate(i, tok) {
+async function richRate(i, tok) {
   const q = lastRatingQ(); if (!q) return;
   const nextI = S.evt + 1; S.chips = null;
-  if (GF.rateFail) { GF.rateFail = false; q.state = 'failed'; q.pending = i; S.focus = '.rcard .done'; render(); return; }
-  q.state = null; q.rated = i; S.evt = nextI + 1; S.focus = '.rcard .done'; render(); announce(t('gf.rate.thanks'));   /* the guest's rating and the thanks are inside the card, so both events are done */
+  if (RICH.rateFail) { RICH.rateFail = false; q.state = 'failed'; q.pending = i; S.focus = '.rcard .rdone'; render(); return; }
+  q.state = null; q.rated = i; S.evt = nextI + 1; S.focus = '.rcard .rdone'; render(); announce(t('rich.rate.thanks'));   /* the guest's rating and the thanks are inside the card, so both events are done */
   if (alive(tok)) run(nextI + 2, {});
 }
 
 /* ---------- the form card ---------- */
-function gf2FormHTML(m) {
-  const f = m.form, N = FORM_QS.length, id = m.id, title = `<div class="f-title">${t('gf.form.title')}</div>`;
+function richFormHTML(m) {
+  const f = m.form, N = FORM_QS.length, id = m.id, wrap = card => `<div class="rwrap"><div class="bubble">${t('rich.form.title')}</div>${card}</div>`;
   if (f.state === 'done') {
-    const rows = FORM_QS.map((q, i) => `<dt>${t(`gf.form.q${i + 1}`)}</dt><dd>${esc(formText(f, i))}</dd>`).join('');
-    return `<div class="fcard" data-state="done">${title}<div class="done" role="status" tabindex="-1"><b>${t('gf.form.sent')}</b></div><dl class="f-sum">${rows}</dl></div>`;
+    const rows = FORM_QS.map((q, i) => `<dt>${t(`rich.form.q${i + 1}`)}</dt><dd>${esc(formText(f, i))}</dd>`).join('');
+    return wrap(`<div class="fcard" data-state="done"><div class="rs">${t('rich.form.sentSmall')}</div><div class="rdone" role="status" tabindex="-1"><div class="rok"><b>${t('rich.form.sent')}</b>${ic('check')}</div></div><dl class="f-sum">${rows}</dl></div>`);
   }
-  if (f.state === 'failed') return `<div class="fcard" data-state="failed">${title}<div class="done" role="alert" tabindex="-1"><b>${t('gf.form.failTitle')}</b> <span>${t('gf.form.failBody')}</span></div><div class="f-act"><button class="gbtn" data-a="form-retry" data-id="${id}">${t('action.retry')}</button></div></div>`;
+  if (f.state === 'failed') return wrap(`<div class="fcard" data-state="failed"><div class="rs">${t('rich.form.failSmall')}</div><div class="rdone" role="alert" tabindex="-1"><div class="rok rfail"><b>${t('rich.form.failTitle')}</b></div><p class="rb">${t('rich.form.failBody')}</p></div><button class="rbtn" data-a="form-retry" data-id="${id}">${t('action.retry')}</button></div>`);
   const i = f.step, q = FORM_QS[i], sending = f.state === 'sending', last = i === N - 1, qid = 'fq-' + id, dis = sending ? 'disabled' : '';
   const field = q.type === 'text'
-    ? `<textarea class="f-ta" id="${qid}-f" rows="3" maxlength="${FORM_MAX}" data-id="${id}" aria-describedby="${qid}-c" placeholder="${esc(t('gf.form.placeholder'))}" ${dis}>${esc(f.ans[i])}</textarea><div class="f-cnt" id="${qid}-c">${String(f.ans[i]).length}/${FORM_MAX}</div>`
-    : Array.from({ length: q.n }, (_, k) => { const on = f.ans[i].includes(k); return `<label class="f-opt${on ? ' on' : ''}"><input type="${q.type === 'single' ? 'radio' : 'checkbox'}" name="${qid}" value="${k}" data-a="form-pick" data-id="${id}" ${on ? 'checked' : ''} ${dis}><span>${t(`gf.form.q${i + 1}.o${k + 1}`)}</span></label>`; }).join('');
-  return `<div class="fcard" data-state="${f.state}" data-step="${i + 1}">${title}<div class="f-prog" id="${qid}-p">${t('gf.form.progress', { n: i + 1, total: N })}</div><div class="f-bar" aria-hidden="true"><i style="width:${Math.round((i + 1) / N * 100)}%"></i></div>`
-    + `<fieldset class="f-q" id="${qid}" tabindex="-1" aria-describedby="${qid}-p"><legend>${t(`gf.form.q${i + 1}`)}${q.req ? '' : ` <span class="opt">${t('gf.rate.optional')}</span>`}</legend>${q.type === 'multi' ? `<div class="f-hint">${t('gf.form.multiHint')}</div>` : ''}${field}</fieldset>`
-    + `<div class="f-act">${q.req ? '' : `<button class="glink" data-a="form-skip" data-id="${id}" ${dis}>${t('gf.rate.skip')}</button>`}<button class="gbtn primary" data-a="form-next" data-id="${id}" ${formAnswered(f, i) && !sending ? '' : 'disabled'}>${sending ? t('gf.form.sending') : t(last ? 'gf.form.send' : 'gf.form.next')}</button></div></div>`;
+    ? `<div class="f-tx"><textarea class="f-ta" id="${qid}-f" rows="3" maxlength="${FORM_MAX}" data-id="${id}" aria-describedby="${qid}-c" placeholder="${esc(t('rich.form.placeholder'))}" ${dis}>${esc(f.ans[i])}</textarea><div class="f-cnt" id="${qid}-c">${String(f.ans[i]).length}/${FORM_MAX}</div></div>`
+    : `<div class="f-opts">${Array.from({ length: q.n }, (_, k) => { const on = f.ans[i].includes(k); return `<label class="f-opt${on ? ' on' : ''}"><input type="${q.type === 'single' ? 'radio' : 'checkbox'}" name="${qid}" value="${k}" data-a="form-pick" data-id="${id}" ${on ? 'checked' : ''} ${dis}><span class="f-ctl" aria-hidden="true">${q.type === 'single' ? '<span class="f-radio"><i class="f-dot"></i></span>' : `<span class="f-box">${ic('check')}</span>`}</span><span class="f-lab">${t(`rich.form.q${i + 1}.o${k + 1}`)}</span></label>`; }).join('')}</div>`;
+  return wrap(`<div class="fcard" data-state="${f.state}" data-step="${i + 1}"><div class="f-head"><div class="rs" id="${qid}-p">${t('rich.form.progress', { n: i + 1, total: N })}</div><div class="f-bar" aria-hidden="true"><i style="width:${Math.round((i + 1) / N * 100)}%"></i></div></div>`
+    + `<fieldset class="f-q" id="${qid}" tabindex="-1" aria-describedby="${qid}-p"><legend>${t(`rich.form.q${i + 1}`)}${q.req ? '' : ` <span class="opt">${t('rich.form.optional')}</span>`}</legend>${q.type === 'multi' ? `<div class="f-hint">${t('rich.form.multiHint')}</div>` : ''}${field}</fieldset>`
+    + `<button class="rbtn primary" data-a="form-next" data-id="${id}" ${formCanGo(f, i) && !sending ? '' : 'disabled'}>${sending ? t('rich.form.sending') : t(last ? 'rich.form.send' : 'rich.form.next')}</button></div>`);
 }
-function gf2Bubble(m) { return m.kind === 'ratingq' ? gf2RatingHTML(m) : m.kind === 'form' ? gf2FormHTML(m) : ''; }
-async function gf2FormSend(m, tok) {
+function richBubble(m) { if (!richOn()) return ''; return m.kind === 'ratingq' ? richRatingHTML(m) : m.kind === 'form' ? richFormHTML(m) : ''; }
+async function richFormSend(m, tok) {
   const f = m.form; f.state = 'sending'; render(); await sleep(700); if (!alive(tok)) return;
-  if (GF.formFail) { GF.formFail = false; f.state = 'failed'; } else f.state = 'done';
-  S.focus = '.fcard .done'; render(); announce(f.state === 'done' ? t('gf.form.sent') : t('gf.form.failTitle'));
+  if (RICH.formFail) { RICH.formFail = false; f.state = 'failed'; } else f.state = 'done';
+  S.focus = '.fcard .rdone'; render(); announce(f.state === 'done' ? t('rich.form.sent') : t('rich.form.failTitle'));
 }
-function gf2FormGo(m) {   /* to the next question: the card is drawn again and the question takes the focus */
-  const f = m.form; f.step = Math.min(f.step + 1, FORM_QS.length - 1); S.focus = '#fq-' + m.id; render(); announce(t('gf.form.progress', { n: f.step + 1, total: FORM_QS.length }));
+function richFormGo(m) {   /* to the next question: the card is drawn again and the question takes the focus */
+  const f = m.form; f.step = Math.min(f.step + 1, FORM_QS.length - 1); S.focus = '#fq-' + m.id; render(); announce(t('rich.form.progress', { n: f.step + 1, total: FORM_QS.length }));
 }
 document.addEventListener('click', e => {
   const el = e.target.closest && e.target.closest('[data-a]'); if (!el) return;
-  const a = el.dataset.a; if (!/^(rate|rate-skip|rate-retry|form-pick|form-next|form-skip|form-retry)$/.test(a)) return;
+  const a = el.dataset.a; if (!/^(rate|rate-retry|form-pick|form-next|form-retry)$/.test(a)) return;
   const tok = S.token, m = el.dataset.id ? S.msgs.find(z => z.id === el.dataset.id) : null;
-  if (a === 'rate') gf2Rate(+el.dataset.i, tok);
-  else if (a === 'rate-retry') { const q = lastRatingQ(); if (q && q.pending) gf2Rate(q.pending, tok); }
-  else if (a === 'rate-skip') { const q = lastRatingQ(), nextI = S.evt + 1; if (!q) return; q.skipped = true; S.chips = null; S.evt = nextI + 1; S.focus = '.rcard .done'; render(); announce(t('gf.rate.skipped')); if (alive(tok)) run(nextI + 2, {}); }
+  if (a === 'rate') richRate(+el.dataset.i, tok);
+  else if (a === 'rate-retry') { const q = lastRatingQ(); if (q && q.pending) richRate(q.pending, tok); }
   else if (a === 'form-pick' && m) {   /* the inputs keep their own state: the card is not drawn again, only the marked row and the Next button follow */
     const f = m.form, i = f.step, k = +el.value;
     if (FORM_QS[i].type === 'single') f.ans[i] = [k]; else { const s = new Set(f.ans[i]); if (s.has(k)) s.delete(k); else s.add(k); f.ans[i] = [...s].sort(); }
-    const card = el.closest('.fcard'); card.querySelectorAll('.f-opt').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
-    const nb = card.querySelector('[data-a="form-next"]'); if (nb) nb.disabled = !formAnswered(f, i);
-  } else if (a === 'form-next' && m) { if (m.form.step === FORM_QS.length - 1) gf2FormSend(m, tok); else gf2FormGo(m); }
-  else if (a === 'form-skip' && m) { const f = m.form, i = f.step; f.ans[i] = FORM_QS[i].type === 'text' ? '' : []; if (i === FORM_QS.length - 1) gf2FormSend(m, tok); else gf2FormGo(m); }
-  else if (a === 'form-retry' && m) gf2FormSend(m, tok);
+    const card = el.closest('.fcard');
+    card.querySelectorAll('.f-opt').forEach(l => { const on = l.querySelector('input').checked; l.classList.toggle('on', on); });
+    const nb = card.querySelector('[data-a="form-next"]'); if (nb) nb.disabled = !formCanGo(f, i);
+  } else if (a === 'form-next' && m) { if (m.form.step === FORM_QS.length - 1) richFormSend(m, tok); else richFormGo(m); }
+  else if (a === 'form-retry' && m) richFormSend(m, tok);
 });
 document.addEventListener('input', e => {
   const ta = e.target; if (!ta.classList || !ta.classList.contains('f-ta')) return;
   const m = S.msgs.find(z => z.id === ta.dataset.id); if (!m) return;
   const f = m.form; f.ans[f.step] = ta.value;
   const c = ta.closest('.fcard').querySelector('.f-cnt'); if (c) c.textContent = ta.value.length + '/' + FORM_MAX;
-  const nb = ta.closest('.fcard').querySelector('[data-a="form-next"]'); if (nb) nb.disabled = !formAnswered(f, f.step);
+  const nb = ta.closest('.fcard').querySelector('[data-a="form-next"]'); if (nb) nb.disabled = !formCanGo(f, f.step);
 });
 
-/* ---------- the scenes of the second look (after the settings scenes) ---------- */
-const GFG = 'Second look (Guest Faced V2)';
-const GFN = ['alba', 'Second look next to the current one, on the chat, the landing and the previews of the settings pages, not on the settings pages (Alba, 24 December). The Look control of the panel switches between the two on any scene.'];
-const rateAsk = () => { useV2(); base(9); };
+/* ---------- the scenes of the group "In-chat rich UI" (after the settings scenes) ---------- */
+const RG = 'In-chat rich UI';
+const RN = ['alba', 'These cards belong to both looks: the Look control of the panel switches a scene between the current look and Guest Faced V2 (Alba, 24 December). The rest of the conversation is in the Flow scenes.'];
+const RD = ['alba', 'Her design is the ratings frames of the Webchat file (section 56:3737): the question and its card are one shape with no shadow, the numbers sit on a light square, and there is no Skip button.'];
 SC.push(
-  { g: GFG, t: 'Landing', see: 'The landing in the second look: the main button, the language chip, the rows and the links of V2, on the same structure.',
-    d: [GFN, ['prop', 'Made from the Guest Faced DS v2 file (key Q2KVimxBS7yQf3MGVfEMLC): 12 px corners, a 48 px main button, chips as 40 px pills, the ink #262626 and its steps, the main color #1E40AF until the hotel sets its own, and then the hotel\'s color replaces it as before.'], ['prop', 'The line of the chips and of the language button is the field line (3.54:1) and not V2\'s ink at 20 percent (1.5:1), because the outlined controls were set at 3 to 1 on 18 December.'], ['open', 'The file that was read has no dark theme, so in the dark theme the V2 shapes show with the current dark colors.']],
-    fn() { useV2(); reset(); } },
-  { g: GFG, t: 'Chat', see: 'The chat in the second look: the header as the V2 top bar, square icon buttons, chips as pills, the message box as a text area.',
-    d: [GFN, ['prop', 'V2 has no bubbles, avatar, typing dots or solved marker. They use its tokens: 12 px corners, Body 2 text, ink and the main color.']],
-    fn() { useV2(); base(8); } },
-  { g: GFG, t: 'Rating: the scale inside the question', see: 'The question and its scale are one message: five cells in a row, "Optional" and Skip. The strip of chips is not used in this look.',
-    d: [GFN, ['alba', 'The source is her ratings frames (section ratings - to be assessed) and the benchmark of the in-chat inputs. Five points, and the words Ok and Great (24 December).'], ['prop', 'The cells are rounded squares of at least 44 by 48 px, so a rating does not look like a quick reply (a pill). The word of each cell is in its name for a screen reader, and the two ends are written under the row.'], ['open', 'Not reviewed: the Spanish, "Optional" and "Skip" (Opcional, Omitir). The English of the question, the prompt, the thanks, the recorded line and the failed state is hers, with the typos corrected.']],
-    fn: rateAsk },
-  { g: GFG, t: 'Rating: answered', see: 'The card becomes the thanks and the line that says what was recorded. There is no bubble for the rating and no separate thank-you message.',
-    d: [GFN, ['alba', 'Her frame 54:2958 shows the thanks and the recorded line in the card itself.'], ['open', 'What the agent receives, a message or a stored value, is open (benchmark, section 9.2).']],
-    fn() { useV2(); base(11); } },
-  { g: GFG, t: 'Rating: skipped', see: 'Skip closes the card with one line, and the guest can keep writing.',
-    d: [GFN, ['prop', 'A skipped rating is read-only text: "You skipped this question." Not reviewed.']],
-    fn() { useV2(); base(9); const q = lastRatingQ(); if (q) q.skipped = true; S.chips = null; S.evt = 11; } },
-  { g: GFG, t: 'Rating: the send fails', see: 'The answer could not be sent: the card says so and offers Try again. The rating the guest chose is kept.',
-    d: [GFN, ['alba', 'Her words: Something went wrong..., Your answer could not be sent, Please try submitting later, and Try again (frame 55:3560).']],
-    fn() { useV2(); base(9); const q = lastRatingQ(); if (q) { q.state = 'failed'; q.pending = 4; } S.chips = null; } },
-  { g: GFG, t: 'Form: a single choice question', see: 'A card inside the message with one question at a time ("Question 1 of 3"). The first question is required: Next is off until one answer is chosen, and there is no Skip.',
-    d: [GFN, ['alba', 'The form has single choice, multiple choice and free text (24 December). Forms and cards sent by an agent are phase 2; 31 January 2027 is the date to plan for, and she updates it if it moves.'], ['prop', 'Required and optional as in the live apps of the benchmark: the cue is on the optional part ("Optional" and Skip), and a required question has Next off until it is answered.'], ['open', 'The texts of the sample form and their Spanish are AI drafts and not reviewed.']],
-    fn() { useV2(); base(8); S.msgs.push(formMsg({ step: 0 })); } },
-  { g: GFG, t: 'Form: a multiple choice question', see: 'The second question is optional and takes several answers: "Optional" next to the question, Skip beside Next.',
-    d: [GFN, ['prop', 'The answers to the earlier questions stay in the card and show in the summary at the end. Choosing again takes an answer away.']],
-    fn() { useV2(); base(8); S.msgs.push(formMsg({ step: 1, ans: [[1], [0, 2], ''] })); } },
-  { g: GFG, t: 'Form: a free text question, the last', see: 'The last question is free text, up to 500 characters, with a counter. Next says Send.',
-    d: [GFN, ['open', 'The simulated keyboard of a touch screen types in the message box only, so the text area of the card takes the keys of the computer.']],
-    fn() { useV2(); base(8); S.msgs.push(formMsg({ step: 2, ans: [[1], [0, 2], 'We arrive with a baby and would like a quiet room.'] })); } },
-  { g: GFG, t: 'Form: sent', see: 'The card turns into a read-only summary: each question with its answer, or "Skipped".',
-    d: [GFN, ['prop', 'After the send the form cannot be changed. It stays in the conversation, so the guest can read it again.']],
-    fn() { useV2(); base(8); S.msgs.push(formMsg({ step: 2, state: 'done', ans: [[1], [0, 2], ''] })); } },
-  { g: GFG, t: 'Form: the send fails', see: 'The answers could not be sent: the card says so, keeps the answers and offers Try again.',
-    d: [GFN, ['prop', 'As Copilot\'s quick feedback card does in the benchmark: a failed state that keeps what was typed.']],
-    fn() { useV2(); base(8); S.msgs.push(formMsg({ step: 2, state: 'failed', ans: [[1], [0, 2], 'We arrive with a baby and would like a quiet room.'] })); } }
+  { g: RG, t: 'Rating: the scale inside the question', see: 'The question and its card are one combined shape with no shadow: the prompt, the two ends of the scale, and five outlined chips with the number on a light square.',
+    d: [RN, RD, ['alba', 'Five points, and the words Ok and Great (24 December). The word of each chip is in its name for a screen reader; the two ends are written above the row.'], ['prop', 'A rating the guest does not answer needs no button: the guest can keep writing. The chips are 42 px high as drawn, with a hit area of 48 px.'], ['alba', 'The numbers and caption version of her frames (55:3416), with the top word "Great" (her frame says "Fantastic"); the frames with the words are not needed (24 December). The Spanish is an AI draft, not reviewed.']],
+    fn() { base(9, { rich: true }); } },
+  { g: RG, t: 'Rating: answered', see: 'The card becomes "Answer was sent", the thanks in green with a tick, and the line that says what was recorded. There is no bubble for the rating and no separate thank-you message.',
+    d: [RN, ['alba', 'Her frame 54:2958 draws it this way. The typos feedbak and "Your  4 /5" are corrected.'], ['open', 'What the agent receives, a message or a stored value, is open (benchmark, section 9.2).']],
+    fn() { base(11, { rich: true }); } },
+  { g: RG, t: 'Rating: the send fails', see: 'The answer could not be sent: "Something went wrong...", the title in red, one line of advice and a Try again button. The rating the guest chose is kept.',
+    d: [RN, ['alba', 'Her frame 55:3560 draws it this way: the button is outlined, full width.']],
+    fn() { base(9, { rich: true }); const q = lastRatingQ(); if (q) { q.state = 'failed'; q.pending = 4; } S.chips = null; } },
+  { g: RG, t: 'Form: a single choice question', see: 'A card inside the message with one question at a time ("Question 1 of 3"). The first question is required: Next is off until one answer is chosen.',
+    d: [RN, ['alba', 'The form has single choice, multiple choice and free text. Forms and cards sent by an agent are phase 2; 31 January 2027 is the date to plan for, and she updates it if it moves.'], ['alba', 'The answers are the Checkbox and Radio components of Guest Faced V2, not the chips of the rating (24 December): one answer is a radio, several are checkboxes.'], ['alba', 'Each answer is a menu item, as in her example in the Webchat file (frame 95:4573): a 48 px row with 12 px corners, no fill at rest, a light fill when chosen and a darker one when chosen and under the pointer. In Guest Faced V2 the corners are 8 px, as in its menu items.'], ['prop', 'Drawn in the language of her rating frames: the same combined shape, bold title, regular text, no shadow. A required question has Next off until it is answered; an optional one says "Optional" and Next goes on without an answer.'], ['open', 'The texts of the sample form and their Spanish are AI drafts and not reviewed.']],
+    fn() { base(8, { rich: true }); S.msgs.push(formMsg({ step: 0 })); } },
+  { g: RG, t: 'Form: a multiple choice question', see: 'The second question is optional and takes several answers: "Optional" next to the question, and Next is on without an answer.',
+    d: [RN, ['prop', 'Checkboxes, as V2\'s Consent row has them: the box on the left, 12 px, the label in Regular 14. The answers to the earlier questions stay in the card and show in the summary at the end. Choosing again takes an answer away.']],
+    fn() { base(8, { rich: true }); S.msgs.push(formMsg({ step: 1, ans: [[1], [0, 2], ''] })); } },
+  { g: RG, t: 'Form: a free text question, the last', see: 'The last question is free text, up to 500 characters, with a counter. Next says Send.',
+    d: [RN, ['open', 'The simulated keyboard of a touch screen types in the message box only, so the text area of the card takes the keys of the computer.']],
+    fn() { base(8, { rich: true }); S.msgs.push(formMsg({ step: 2, ans: [[1], [0, 2], 'We arrive with a baby and would like a quiet room.'] })); } },
+  { g: RG, t: 'Form: sent', see: 'The card turns into a read-only summary: the thanks, then each question with its answer, or "No answer".',
+    d: [RN, ['prop', 'After the send the form cannot be changed. It stays in the conversation, so the guest can read it again.']],
+    fn() { base(8, { rich: true }); S.msgs.push(formMsg({ step: 2, state: 'done', ans: [[1], [0, 2], ''] })); } },
+  { g: RG, t: 'Form: the send fails', see: 'The answers could not be sent: the card says so, keeps the answers and offers Try again.',
+    d: [RN, ['prop', 'As Copilot\'s quick feedback card does in the benchmark: a failed state that keeps what was typed.']],
+    fn() { base(8, { rich: true }); S.msgs.push(formMsg({ step: 2, state: 'failed', ans: [[1], [0, 2], 'We arrive with a baby and would like a quiet room.'] })); } }
 );
 
 </script>
