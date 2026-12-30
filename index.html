@@ -939,22 +939,26 @@ body.clean #showPanel:hover, body.clean #showPanel:focus-visible, body.clean #st
 #screen .c-dots { display: flex; justify-content: center; align-items: center; gap: 6px; padding: 4px; }
 #screen .c-dots i { width: 6px; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--n10) 20%, transparent); }
 #screen .c-dots i.on { width: 16px; background: var(--brand-ink); }
-/* the suggested answers (Alba's three options, updated 29 December): all in the composer, above the message box, indented 54 px to the text of the messages. A pill is a box of 46 px (the 3 px of transparent border) with a drawn shape of 40 px, so the paddings and gaps next to a pill are 3 px smaller. */
-#screen .sugg { flex: none; display: flex; flex-direction: column; align-items: stretch; min-width: 0; background: var(--surface); }
-#screen .sugg.a { gap: 9px; padding: 28px 13px 9px 51px; }
-#screen .sugg.b, #screen .sugg.c { padding: 24px 16px 0 54px; }
-#screen .sugg.a + .composer { margin-top: 4px; }
-#screen .sugg.b + .composer, #screen .sugg.c + .composer { margin-top: 12px; }
+/* the suggested answers (Alba's options B and C, updated 29 and 30 December). B is in the composer, above the message box, indented 54 px to the text of the messages; C is part of the chat, indented 40 px inside the list (the avatar and its gap). A pill is a box of 48 px (the 3 px of transparent border) with a drawn shape of 42 px (her 1 px outline counts in the layout), so the paddings and gaps next to a pill are 3 px smaller. */
+#screen .sugg { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+#screen .sugg.b { flex: none; padding: 24px 16px 0 54px; background: var(--surface); }
+#screen .sugg.b + .composer { margin-top: 12px; }
+#screen .sugg.c { padding: 8px 0 0 40px; }
 #screen .sg-meta { display: flex; justify-content: flex-end; padding-inline-end: 3px; font-size: 12px; line-height: 17px; color: var(--n30); }
-#screen .sg-meta b, #screen .sg-head b { font-weight: 600; margin-inline-end: 4px; }
+#screen .sg-meta b { font-weight: 600; margin-inline-end: 4px; }
 #screen .sg-box { display: flex; flex-direction: column; gap: 9px; box-sizing: border-box; min-width: 0; padding: 16px 13px 13px 13px; border: 1px solid var(--b90); border-start-start-radius: 20px; border-start-end-radius: 20px; border-end-end-radius: 6px; border-end-start-radius: 20px; background: var(--surface); }
-#screen .sugg.b .sg-box { padding: 0; }
-#screen .sg-head { display: flex; justify-content: center; align-items: center; gap: 0; padding: 12px 16px; border-bottom: 1px solid var(--line-brand); border-start-start-radius: 19px; border-start-end-radius: 19px; background: var(--b98); font-size: 12px; line-height: 17px; color: var(--b20); }
-#screen .sg-head span { display: inline-flex; align-items: center; }
-#screen .sg-head svg.i { width: 16px; height: 16px; }
-#screen .sugg.b .sg-list { padding: 0 13px 13px; }
-#screen .sg-list { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0; }
-#screen .sp { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 8px 12px 8px 16px; border: 3px solid transparent; border-radius: 27px; background-color: var(--surface); background-clip: padding-box; box-shadow: inset 0 0 0 1px var(--brand-ink); color: var(--n30); font: 400 14px/21px var(--font); text-align: start; transition: background-color 120ms var(--ease); }
+#screen .sugg.b .sg-box { gap: 0; padding: 0; }
+/* B's header band is a button: a chevron and "Request suggestions" (SemiBold 14/20 in the dark tone), 48 px high */
+#screen .sg-head { display: flex; align-items: center; gap: 6px; width: 100%; padding: 12px 16px; border: 0; border-bottom: 1px solid var(--line-brand); border-start-start-radius: 19px; border-start-end-radius: 19px; border-end-end-radius: 0; border-end-start-radius: 0; background: var(--b98); color: var(--b20); font: 600 14px/20px var(--font); text-align: start; }
+#screen .sg-head:hover { background: color-mix(in srgb, var(--b20) 6%, var(--b98)); }
+#screen .sg-head span { min-width: 0; }
+#screen .sg-head svg.i { flex: none; color: var(--n30); }   /* the chevron is the dark grey of her frame (#444748), not the blue of the text */
+#screen .sg-box.shut .sg-head { border-bottom: 0; border-end-end-radius: 5px; border-end-start-radius: 19px; }
+#screen .sg-body { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; padding: 9px 13px 8px; }
+#screen .sg-hint { display: flex; align-items: center; padding-inline-end: 3px; font-size: 12px; line-height: 17px; color: var(--n40); }
+#screen .sg-hint svg.i { width: 16px; height: 16px; }
+#screen .sg-list { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0; max-width: 100%; }
+#screen .sp { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 9px 13px 9px 17px; border: 3px solid transparent; border-radius: 27px; background-color: var(--surface); background-clip: padding-box; box-shadow: inset 0 0 0 1px var(--brand-ink); color: var(--n30); font: 400 14px/21px var(--font); text-align: start; transition: background-color 120ms var(--ease); }
 #screen .sp span { min-width: 0; overflow-wrap: anywhere; }
 #screen .sp svg.i { flex: none; margin-inline-start: auto; color: var(--n40); }   /* the arrow is the light grey of the plus icon of the message box (Alba, 29 December) */
 #screen .sp:hover { background-color: color-mix(in srgb, var(--brand) 8%, var(--surface)); }
@@ -1033,8 +1037,10 @@ body.clean #showPanel:hover, body.clean #showPanel:focus-visible, body.clean #st
 #screen[data-skin="gf2"] .c-ph { border-radius: 8px 8px 0 0; }
 #screen[data-skin="gf2"] .sg-box { border-start-start-radius: 12px; border-start-end-radius: 12px; border-end-end-radius: 4px; border-end-start-radius: 12px; }
 #screen[data-skin="gf2"] .sg-head { border-start-start-radius: 11px; border-start-end-radius: 11px; }
+#screen[data-skin="gf2"] .sg-box.shut .sg-head { border-end-end-radius: 3px; border-end-start-radius: 11px; }
 #screen[data-skin="gf2"] :is(.c-tx p, .sp, .c-link) { line-height: 20px; }
-#screen[data-skin="gf2"] :is(.sg-meta, .sg-head) { line-height: 16px; }
+#screen[data-skin="gf2"] :is(.sg-meta, .sg-hint) { line-height: 16px; }
+#screen[data-skin="gf2"] .sg-head { line-height: 20px; }
 
 
 /* ---------- Settings section (settings.js) ---------- */
@@ -1111,7 +1117,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ---------- icons ---------- */
-/* Only icons of the Pictograms and Icons library of the product (Figma file sG8E7rdnYt59mgmYDMr7PY), as Alba asked on 24 December. Each drawing is 24 units inside a box of 32 and the viewBox below cuts the margin, so one unit is one pixel. Written by qa-tools/out/iteration-v3-patch6c.py from the files of sources/pictograms-and-icons/svg. The name on the left is the prototype's, the library's follows: chat = Messaging, x = Close, plus = Add, up = ArrowUp, check = Check, checks = DoubleTick, clock = Clock, alert = Exclamation, warn = Warning, image = Image, file = File, pin = Location, left = Left, globe = Languages, ext = ExternalLink, bot = Chatbot, user = User, refresh = Sync, chevR = Right, chevD = Down, arrowL = ArrowLeft, search = Search, more = Actions, expand = Expand-all, shrink = Collapse-all, vol = Volume, volx = Mute, shield = Terms&Conditions. The library has no wifi-off and no diagonal expand arrows: the offline notice and the Chat unavailable ring use Warning, and expand and shrink are Expand-all and Collapse-all until Alba adds icons to the library (24 December). */
+/* Only icons of the Pictograms and Icons library of the product (Figma file sG8E7rdnYt59mgmYDMr7PY), as Alba asked on 24 December. Each drawing is 24 units inside a box of 32 and the viewBox below cuts the margin, so one unit is one pixel. Written by qa-tools/out/iteration-v3-patch6c.py from the files of sources/pictograms-and-icons/svg. The name on the left is the prototype's, the library's follows: chat = Messaging, x = Close, plus = Add, up = ArrowUp, check = Check, checks = DoubleTick, clock = Clock, alert = Exclamation, warn = Warning, image = Image, file = File, pin = Location, left = Left, globe = Languages, ext = ExternalLink, bot = Chatbot, user = User, refresh = Sync, chevR = Right, chevD = Down, chevU = Up, arrowL = ArrowLeft, search = Search, more = Actions, expand = Expand-all, shrink = Collapse-all, vol = Volume, volx = Mute, shield = Terms&Conditions. The library has no wifi-off and no diagonal expand arrows: the offline notice and the Chat unavailable ring use Warning, and expand and shrink are Expand-all and Collapse-all until Alba adds icons to the library (24 December). */
 const I = {
   chat: '<path d="M16.0305 5C9.95568 5 5.03103 9.92465 5.03103 15.9995C5.02142 18.5394 5.90087 21.0027 7.51692 22.9622L5.31702 25.1621C5.00492 25.4784 4.91378 25.9514 5.08603 26.361C5.27288 26.7658 5.68557 27.0178 6.13098 26.999H16.0305C22.1054 26.999 27.0301 22.0744 27.0301 15.9995C27.0301 9.92465 22.1054 5 16.0305 5ZM16.0324 24.8H8.78368L9.80664 23.7771C10.2331 23.348 10.2331 22.6552 9.80664 22.2261C6.83664 19.2594 6.37576 14.6079 8.70584 11.1161C11.0359 7.62427 15.508 6.26452 19.3874 7.86838C23.2669 9.47223 25.4732 13.593 24.6572 17.7108C23.8412 21.8287 20.2302 24.7967 16.0324 24.8Z" fill-rule="evenodd"/>',
   x: '<path d="M20.7743 9.63604L16.0014 14.409L11.2284 9.63604C10.7511 9.15874 10.1147 9.15874 9.6374 9.63604C9.1601 10.1133 9.1601 10.7497 9.6374 11.227L14.4104 16L9.6374 20.773C9.1601 21.2503 9.1601 21.8867 9.6374 22.364C10.1147 22.8413 10.7511 22.8413 11.2284 22.364L16.0014 17.591L20.7743 22.364C21.2516 22.8413 21.888 22.8413 22.3653 22.364V22.364C22.8426 21.8867 22.8426 21.2503 22.3653 20.773L17.5923 16L22.3653 11.227C22.8426 10.7497 22.8426 10.1133 22.3653 9.63604C21.888 9.15874 21.2516 9.15874 20.7743 9.63604Z" fill-rule="evenodd"/>',
@@ -1133,6 +1139,7 @@ const I = {
   refresh: '<path d="M8.09 19.51H12.62C13.1723 19.51 13.62 19.9577 13.62 20.51C13.62 21.0623 13.1723 21.51 12.62 21.51H10.22C12.4766 23.8682 15.9396 24.6191 18.9702 23.4072C22.0009 22.1954 23.9915 19.264 24 16C24 15.4477 24.4477 15 25 15C25.5523 15 26 15.4477 26 16C25.9892 19.9912 23.6061 23.5938 19.9373 25.1652C16.2684 26.7367 12.0165 25.976 9.12 23.23V25C9.12 25.5523 8.67229 26 8.12 26C7.56772 26 7.12 25.5523 7.12 25V20.5C7.12513 19.9631 7.55332 19.5261 8.09 19.51ZM16 6C18.5636 6.00731 21.0265 6.99891 22.88 8.77V7C22.88 6.44772 23.3277 6 23.88 6C24.4323 6 24.88 6.44772 24.88 7V11.5C24.88 12.0523 24.4323 12.5 23.88 12.5H19.38C18.8277 12.5 18.38 12.0523 18.38 11.5C18.38 10.9477 18.8277 10.5 19.38 10.5H21.78C19.5247 8.14307 16.0641 7.3916 13.0344 8.60086C10.0046 9.81012 8.0126 12.7379 8 16C8 16.5523 7.55229 17 7 17C6.44772 17 6 16.5523 6 16C6 13.3478 7.05357 10.8043 8.92893 8.92893C10.8043 7.05357 13.3478 6 16 6Z" fill-rule="evenodd"/>',
   chevR: '<path d="M19.6685 15.1908L14.9171 10.3385C14.7067 10.1219 14.4203 10 14.1215 10C13.8227 10 13.5363 10.1219 13.3259 10.3385C12.8914 10.7849 12.8914 11.5058 13.3259 11.9521L17.2928 16.0033L13.3259 20.0545C12.8914 20.5009 12.8914 21.2217 13.3259 21.6681C13.5373 21.8823 13.8236 22.0017 14.1215 22C14.4194 22.0017 14.7057 21.8823 14.9171 21.6681L19.6685 16.8158C19.8807 16.601 20 16.3084 20 16.0033C20 15.6982 19.8807 15.4057 19.6685 15.1908Z" fill-rule="evenodd"/>',
   chevD: '<path d="M21.6633 12.3259C21.2193 11.8914 20.5022 11.8914 20.0582 12.3259L15.9715 16.2928L11.9418 12.3259C11.4978 11.8914 10.7807 11.8914 10.3367 12.3259C10.1212 12.5363 10 12.8227 10 13.1215C10 13.4203 10.1212 13.7067 10.3367 13.9171L15.1633 18.6685C15.3771 18.8807 15.668 19 15.9715 19C16.2751 19 16.566 18.8807 16.7798 18.6685L21.6633 13.9171C21.8788 13.7067 22 13.4203 22 13.1215C22 12.8227 21.8788 12.5363 21.6633 12.3259V12.3259Z" fill-rule="evenodd"/>',
+  chevU: '<path d="M10.3367 18.6741C10.7807 19.1086 11.4978 19.1086 11.9418 18.6741L16.0285 14.7072L20.0582 18.6741C20.5022 19.1086 21.2193 19.1086 21.6633 18.6741C21.8788 18.4637 22 18.1773 22 17.8785C22 17.5797 21.8788 17.2933 21.6633 17.0829L16.8367 12.3315C16.6229 12.1193 16.332 12 16.0285 12C15.7249 12 15.434 12.1193 15.2202 12.3315L10.3367 17.0829C10.1212 17.2933 10 17.5797 10 17.8785C10 18.1773 10.1212 18.4637 10.3367 18.6741V18.6741Z" fill-rule="evenodd"/>',
   arrowL: '<path d="M20.995 15.0041H13.405L16.705 11.7141C17.0971 11.322 17.0971 10.6862 16.705 10.2941C16.3129 9.90197 15.6771 9.90197 15.285 10.2941L10.285 15.2941C10.194 15.3892 10.1226 15.5013 10.075 15.6241C9.975 15.8676 9.975 16.1406 10.075 16.3841C10.1226 16.5068 10.194 16.619 10.285 16.7141L15.285 21.7141C15.4728 21.9034 15.7284 22.0099 15.995 22.0099C16.2617 22.0099 16.5172 21.9034 16.705 21.7141C16.8943 21.5263 17.0008 21.2707 17.0008 21.0041C17.0008 20.7375 16.8943 20.4819 16.705 20.2941L13.405 17.0041H20.995C21.5473 17.0041 21.995 16.5564 21.995 16.0041C21.995 15.4518 21.5473 15.0041 20.995 15.0041Z" fill-rule="evenodd"/>',
   arrowR: '<path d="M21.92 15.6241C21.8724 15.5014 21.801 15.3892 21.71 15.2941L16.71 10.2941C16.4563 10.0405 16.0866 9.94139 15.7401 10.0342C15.3936 10.1271 15.123 10.3977 15.0301 10.7442C14.9373 11.0907 15.0363 11.4605 15.29 11.7141L18.59 15.0041H11C10.4477 15.0041 10 15.4518 10 16.0041C10 16.5564 10.4477 17.0041 11 17.0041H18.59L15.29 20.2941C15.1007 20.4819 14.9942 20.7375 14.9942 21.0041C14.9942 21.2708 15.1007 21.5263 15.29 21.7141C15.4778 21.9034 15.7334 22.0099 16 22.0099C16.2666 22.0099 16.5222 21.9034 16.71 21.7141L21.71 16.7141C21.801 16.619 21.8724 16.5069 21.92 16.3841C22.02 16.1407 22.02 15.8676 21.92 15.6241Z" fill-rule="evenodd"/>',   /* the library's ArrowRight, exactly; Alba's pills draw it turned 45 degrees (src/rich.js turns it inside its own svg) */
   search: '<path d="M13.5504 5C18.2726 5 22.1008 8.82814 22.1008 13.5504C22.1008 15.5263 21.4305 17.3456 20.305 18.7935L26.687 25.1754C27.1043 25.5928 27.1043 26.2696 26.687 26.687C26.3017 27.0722 25.6954 27.1019 25.2761 26.7759L25.1754 26.687L18.7935 20.305C17.3456 21.4305 15.5263 22.1008 13.5504 22.1008C8.82814 22.1008 5 18.2726 5 13.5504C5 8.82814 8.82814 5 13.5504 5ZM13.5504 7.1376C10.0087 7.1376 7.1376 10.0087 7.1376 13.5504C7.1376 17.0921 10.0087 19.9632 13.5504 19.9632C17.0921 19.9632 19.9632 17.0921 19.9632 13.5504C19.9632 10.0087 17.0921 7.1376 13.5504 7.1376Z" fill-rule="evenodd"/>',
@@ -1240,7 +1247,7 @@ const S = { lang: 'en', device: 'phone', orient: 'land', llinks: 2, brand: '#1D4
   token: 0, scene: 0, panelHold: false, selectedAtPress: null, tweaking: false, pending: false, force: false, editorLoading: false, look: 'modern', skin: 'current', rich: false, brandCustom: false, enter: false, seen: new Set(), seenInit: false, layout: 'c', theme: 'light', lch: 4, lpage: 'one', fromGroup: false, q: '', hmenu: false, muted: false, expanded: false, lphoto: 'sample', ownPhoto: null, langMenu: false, focus: null, resetScroll: false, chatOpen: false, launcherShow: false, greetingShow: false, unread: 0, load: 'ready', notice: null, menuOpen: false, upload: null, error: null,
   msgs: [], chips: null, typing: null, draft: '', evt: 0, toast: null, longMsg: false, longScene: false, touch: true, kb: 'ios', kbOpen: false, kbAnim: false, kbShift: false, rmOpen: new Set(), taSH: 0, taFlashUntil: 0 };
 function reset() {
-  Object.assign(S, { mode: 'guest', rich: false, pills: null, token: S.token + 1, seen: new Set(), seenInit: false, enter: false, langMenu: false, resetScroll: true, chatOpen: false, launcherShow: false, greetingShow: false, unread: 0, load: 'ready', notice: null, menuOpen: false, lpage: 'one', fromGroup: false, q: '', hmenu: false, muted: false, expanded: false,
+  Object.assign(S, { mode: 'guest', rich: false, pills: null, pillsUser: null, token: S.token + 1, seen: new Set(), seenInit: false, enter: false, langMenu: false, resetScroll: true, chatOpen: false, launcherShow: false, greetingShow: false, unread: 0, load: 'ready', notice: null, menuOpen: false, lpage: 'one', fromGroup: false, q: '', hmenu: false, muted: false, expanded: false,
     upload: null, error: null, msgs: [], chips: null, typing: null, draft: '', evt: 0, toast: null, longScene: false, kbOpen: false, kbAnim: false, kbShift: false, rmOpen: new Set() });
 }
 function t(k, v = {}) {
@@ -1467,11 +1474,12 @@ function msgsHTML() {
     h += `<div class="msg ${who === 'guest' ? 'guest' : ''} ${first ? 'gap' : ''} ${follow ? 'follow' : ''} ${m.status === 'failed' ? 'failed' : ''} ${S.seen.has(m.id) ? '' : 'new'}">${who !== 'guest' ? (lastOfGroup ? avatar(who) : '<span class="slot"></span>') : ''}<div class="col">${label ? `<div class="who">${esc(label)}</div>` : ''}${bubbleHTML(m)}${meta}</div></div>`;
     prev = m;
   });
+  if (typeof richListTail === 'function') h += richListTail();   /* the suggested answers that are part of the chat (src/rich.js, option C) */
   if (S.typing) h += `<div class="msg typing gap">${avatar(S.typing)}<div class="col"><div class="bubble" role="status" aria-label="${t('typing.named', { name: S.typing === 'agent' ? X[S.lang].agent : HOTEL })}"><span class="d"></span><span class="d"></span><span class="d"></span></div></div></div>`;
   return h;
 }
 function chipsHTML() {
-  { const g = typeof richPillsHTML === 'function' ? richPillsHTML() : ''; if (g) return g; }   /* the suggested answers above the message box (src/rich.js, options A, B and C) */
+  { const g = typeof richPillsHTML === 'function' ? richPillsHTML() : ''; if (g) return g; }   /* the suggested answers above the message box (src/rich.js, option B) */
   if (!S.chips) return '';
   if (richOn() && S.chips === 'rating') return '';   /* with the rich cards the scale is inside the question */
   const items = S.chips === 'rating' ? [1, 2, 3, 4, 5].map(n => `<button class="chip" data-a="chip" data-i="${n}"><span class="num">${n}</span>${t('rating.' + n)}</button>`)
@@ -2120,7 +2128,8 @@ document.addEventListener('click', async e => {
 function onSend() {
   const cs = composerState(); const text = S.draft.trim(); if (!text || cs.disabled) return;
   if (S.kbOpen) { S.kbOpen = false; S.kbShift = false; const a = document.activeElement; if (a && a.id === 'ta') a.blur(); }   /* sending closes the keyboard (Alba, 24 December) */
-  S.draft = ''; S.error = null; const nextI = S.evt + 1, nx = EV[nextI], tok = S.token;
+  S.draft = ''; S.error = null; S.pills = null;   /* a message of the guest answers the suggested answers, so they go (src/rich.js) */
+  const nextI = S.evt + 1, nx = EV[nextI], tok = S.token;
   if (nx && nx.a === 'guest' && !nx.rate) { S.chips = null; render(); (async () => { await playEvent(nextI, { text }, tok); if (alive(tok)) run(nextI + 1, {}); })(); }
   else { appendGuest(text); }
 }
@@ -3316,7 +3325,7 @@ Object.assign(T.en, {
   'rich.car.i3': 'Café des Arts', 'rich.car.d3': 'Cosy café near the old town. Fresh pastries and homemade lunches.',
   'rich.car.prev': 'Previous suggestion', 'rich.car.next': 'Next suggestion',
   'rich.sugg.q': 'Can you recommend some restaurants?', 'rich.sugg.a1': 'Sure! Could you specify what type of establishment you have in mind?', 'rich.sugg.a2': 'Sure! Here are some great recommendations near the hotel:',
-  'rich.pills.label': 'Suggested answers:', 'rich.pills.hint': 'Tap one to send', 'rich.pills.hintB': 'Tap an option to send',
+  'rich.pills.label': 'Suggested answers:', 'rich.pills.hint': 'Tap one to send', 'rich.pills.hintB': 'Tap an option to send', 'rich.pills.request': 'Request suggestions',
   'rich.pill.1': 'Show me Cocktail Bars', 'rich.pill.2': 'Show me Michelin Starred Restaurants', 'rich.pill.3': 'Show me the best Chiringuitos in the area'
 });
 Object.assign(T.es, {
@@ -3327,7 +3336,7 @@ Object.assign(T.es, {
   'rich.car.i3': 'Café des Arts', 'rich.car.d3': 'Café acogedor cerca del casco antiguo. Bollería recién hecha y comidas caseras.',
   'rich.car.prev': 'Sugerencia anterior', 'rich.car.next': 'Sugerencia siguiente',
   'rich.sugg.q': '¿Puedes recomendarnos algún restaurante?', 'rich.sugg.a1': '¡Claro! ¿Podrías indicarnos qué tipo de establecimiento tienes en mente?', 'rich.sugg.a2': '¡Claro! Aquí tienes buenas recomendaciones cerca del hotel:',
-  'rich.pills.label': 'Respuestas sugeridas:', 'rich.pills.hint': 'Toca una para enviarla', 'rich.pills.hintB': 'Toca una opción para enviarla',
+  'rich.pills.label': 'Respuestas sugeridas:', 'rich.pills.hint': 'Toca una para enviarla', 'rich.pills.hintB': 'Toca una opción para enviarla', 'rich.pills.request': 'Solicitar sugerencias',
   'rich.pill.1': 'Muéstrame coctelerías', 'rich.pill.2': 'Muéstrame restaurantes con estrella Michelin', 'rich.pill.3': 'Muéstrame los mejores chiringuitos de la zona'
 });
 const RICH = { rateFail: false, formFail: false };   /* the two switches make the next send fail (a scene or a test can set them) */
@@ -3387,7 +3396,7 @@ function richFormBack(m) {   /* to the question before: the answers are kept, an
 }
 document.addEventListener('click', e => {
   const el = e.target.closest && e.target.closest('[data-a]'); if (!el) return;
-  const a = el.dataset.a; if (!/^(rate|rate-retry|form-pick|form-next|form-prev|form-retry|pill|car-prev|car-next)$/.test(a)) return;
+  const a = el.dataset.a; if (!/^(rate|rate-retry|form-pick|form-next|form-prev|form-retry|pill|car-prev|car-next|sg-toggle)$/.test(a)) return;
   const tok = S.token, m = el.dataset.id ? S.msgs.find(z => z.id === el.dataset.id) : null;
   if (a === 'rate') richRate(+el.dataset.i, tok);
   else if (a === 'rate-retry') { const q = lastRatingQ(); if (q && q.pending) richRate(q.pending, tok); }
@@ -3401,6 +3410,7 @@ document.addEventListener('click', e => {
   else if (a === 'form-prev' && m) richFormBack(m);
   else if (a === 'form-retry' && m) richFormSend(m, tok);
   else if (a === 'pill') richPill(+el.dataset.i, tok);
+  else if (a === 'sg-toggle') { S.pillsUser = pillsOpen() ? 'closed' : 'open'; S.focus = '.sg-head'; render(); }
   else if (a === 'car-prev' || a === 'car-next') richCarouselGo(el.dataset.id, a === 'car-next' ? 1 : -1);
 });
 document.addEventListener('input', e => {
@@ -3483,16 +3493,21 @@ const carDrop = () => {
 };
 document.addEventListener('pointerup', carDrop); document.addEventListener('pointercancel', carDrop);
 document.addEventListener('click', e => { if (carMoved) { carMoved = false; e.stopPropagation(); e.preventDefault(); } }, true);   /* a drag does not press the link under the pointer */
-/* ---------- the suggested answers (Alba's three options in section 98:5946, updated 29 December): all in the message composer, above the message box.
-   A: the line "Suggested answers: Tap one to send" and the options, no container. B: a subtle outlined container with a header band that holds the label and the hint. C: the container with the line at its top. ---------- */
-const arrowNE = (c = '') => `<svg class="i ${c}" viewBox="4 4 24 24" aria-hidden="true"><g transform="rotate(-45 16 16)">${I.arrowR}</g></svg>`;   /* the library's ArrowRight turned to point up and to the right, as the pills of her frames draw it */
+/* ---------- the suggested answers (Alba's options in section 98:5946, updated 29 and 30 December): B is in the message composer, above the message box, and can be closed; C is part of the chat. A is gone (Alba, 30 December).
+   B (her frame 98:5624): a subtle outlined container whose header band is a button, a chevron and "Request suggestions"; open, the three options and the line "Tap an option to send" show under it. It closes by itself while the keyboard of a touch screen is open (the council saw 64 px of conversation left on the phone with B open; with the pills of her frame it is 34 px, and 258 px with B closed), and the guest can open and close it. ---------- */
+const icS = n => `<svg class="i" viewBox="0 0 32 32" aria-hidden="true">${I[n]}</svg>`;   /* a library icon drawn whole, the 32 units in the box, as her frames draw the ones she resizes: a box of 24 px shows it at 0.75 and a box of 16 px at 0.5 (the drawings exported from frames 98:6173, 98:6116 and 100:6166) */
+const arrowNE = (c = '') => `<svg class="i ${c}" viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-45 16 16)">${I.arrowR}</g></svg>`;   /* the library's ArrowRight turned to point up and to the right, whole in its box (24 px: the arrow of a pill; 16 px: the one of the line under the options) */
 const richPillsList = () => `<div class="sg-list" role="group" aria-label="${esc(t('rich.pills.label'))}">${[1, 2, 3].map(k => `<button class="sp" data-a="pill" data-i="${k}"><span>${t('rich.pill.' + k)}</span>${arrowNE()}</button>`).join('')}</div>`;
 const richPillsLine = () => `<div class="sg-meta"><b>${t('rich.pills.label')}</b> ${t('rich.pills.hint')}</div>`;
-function richPillsHTML() {
-  if (S.pills === 'a') return `<div class="sugg a">${richPillsLine()}${richPillsList()}</div>`;
-  if (S.pills === 'b') return `<div class="sugg b"><div class="sg-box"><div class="sg-head"><b>${t('rich.pills.label')}</b> <span>${t('rich.pills.hintB')}${arrowNE('sm')}</span></div>${richPillsList()}</div></div>`;
-  if (S.pills === 'c') return `<div class="sugg c"><div class="sg-box">${richPillsLine()}${richPillsList()}</div></div>`;
-  return '';
+const pillsOpen = () => S.pillsUser ? S.pillsUser === 'open' : !(typeof touchOn === 'function' && touchOn() && S.kbOpen);   /* the guest's choice wins; else it is closed while the keyboard of a touch screen is open */
+function richPillsHTML() {   /* option B: in the message composer */
+  if (S.pills !== 'b') return '';
+  const open = pillsOpen();
+  return `<div class="sugg b"><div class="sg-box${open ? '' : ' shut'}"><button class="sg-head" data-a="sg-toggle" aria-expanded="${open}" aria-controls="sg-body">${icS(open ? 'chevU' : 'chevD')}<span>${t('rich.pills.request')}</span></button>${open ? `<div class="sg-body" id="sg-body">${richPillsList()}<div class="sg-hint">${arrowNE('sm')}<span>${t('rich.pills.hintB')}</span></div></div>` : ''}</div></div>`;
+}
+function richListTail() {   /* option C: part of the chat, under the last message */
+  if (S.pills !== 'c') return '';
+  return `<div class="sugg c"><div class="sg-box">${richPillsLine()}${richPillsList()}</div></div>`;
 }
 async function richPill(k, tok) {   /* a tap sends the option as the guest's message and the options go away, as the quick replies do */
   if (!S.pills) return;
@@ -3501,21 +3516,21 @@ async function richPill(k, tok) {   /* a tap sends the option as the guest's mes
   await sleep(520); if (!alive(tok)) return;
   const g = S.msgs.find(z => z.id === id); if (g) { g.status = 'seen'; g.seenAt = '10:48'; } render();
 }
-const RS = ['alba', 'Her frames are in the Webchat file: the carousel in frame 95:4944 and the three options for the suggested answers in section 98:5946 (updated 29 December). The conversation is the one of her frames: the guest asks for restaurants.'];
+const RS = ['alba', 'Her frames are in the Webchat file: the carousel in frame 95:4944 and the options for the suggested answers in section 98:5946 (updated 29 and 30 December). The conversation is the one of her frames: the guest asks for restaurants.'];
 const suggBase = (extra = {}) => { base(8, Object.assign({ rich: true }, extra)); S.msgs.push({ id: 'sq', who: 'guest', kind: 'text', text: t('rich.sugg.q'), time: clock(8), status: 'seen', seenAt: '10:48' }); };
 const suggAgent = k => ({ id: 'sa', who: 'agent', kind: 'text', text: t('rich.sugg.' + k), time: clock(8) });
 SC.push(
   { g: RG, t: 'Suggestion carousel', see: 'A message with a title and a row of three restaurants that moves sideways: a photo, the name, a line and a link on each card. The next card shows at the edge and a page indicator says which card is first. A touch screen is swiped; a screen with no touch has two arrows.',
     d: [RS, ['alba', 'She based the carousel on the carousel of the Guest Faced design system version 2, and the arrows are the ones of its component (a white circle with a soft shadow and a chevron). The first photo and text are the ones of her frame.'], ['prop', 'The photos and texts of the second and third restaurants are samples (AI drafts; the photos are from Wikimedia Commons, credits in assets/carousel-photos-credits.md). A computer, or a touch screen switched off in the panel, shows the arrows; the phone and the tablet with Touch screen on are swiped, with the mouse too (drag the row).'], ['prop', 'The cards are 213 px wide with 12 px between them, and the row snaps to a card. The link is 20 px of text in a 44 px target, which puts 4 px more above it than her frame has. The arrows are 44 px, not V2\'s 40 px, for the touch target.'], ['open', 'The real content of a carousel (where the cards come from, how many, what the link opens) is for Engineering and the hotel; the prototype only shows the shape.']],
     fn() { suggBase(); S.msgs.push(suggAgent('a2'), { id: 'car1', who: 'agent', kind: 'carousel', time: clock(8) }); } },
-  { g: RG, t: 'Suggested answers in the composer: no container (A)', see: 'Three suggested answers above the message box: the line "Suggested answers: Tap one to send" and the options as outlined pills with an arrow that points up and to the right. No container.',
-    d: [RS, ['alba', 'Option A of her three, as she updated it: the options are part of the message composer, above the message box, indented to the text of the messages. A pill is outlined in the main color, with the text first and the arrow at the end.'], ['open', 'Which of the three options is for the end of the iterations, with the persona council (Alba, 29 December).']],
-    fn() { suggBase({ pills: 'a' }); S.msgs.push(suggAgent('a1')); } },
-  { g: RG, t: 'Suggested answers in the composer: container with a header (B)', see: 'The options in a subtle outlined container whose header band says "Suggested answers: Tap an option to send".',
-    d: [RS, ['alba', 'Option B of her three, as she updated it: the container has the shape of a message (20 20 6 20), a light header band with the label and the hint in the dark tone, and the options below.'], ['prop', 'A tap sends the option as the guest\'s message and the container goes away.']],
+  { g: RG, t: 'Suggested answers in the composer, open (B)', see: 'Three suggested answers above the message box, in a subtle outlined container whose header says "Request suggestions" with a chevron that closes it. The line "Tap an option to send" is under the options.',
+    d: [RS, ['alba', 'Option B of hers, as she updated it (frame 98:5624): the options are part of the message composer, above the message box, indented to the text of the messages. The header band is a button. Option A, with no container, was discarded on 30 December.'], ['prop', 'A tap on an option sends it as the guest\'s message and the container goes away; so does a message typed in the message box. While the keyboard of a touch screen is open the container closes by itself (with it open the conversation has 34 px left on the phone, and 258 px when it is closed), and the guest can open it again.'], ['open', 'Which of B and C is for the end of the iterations, with a test with guests on a phone.']],
     fn() { suggBase({ pills: 'b' }); S.msgs.push(suggAgent('a1')); } },
-  { g: RG, t: 'Suggested answers in the composer: container with a line (C)', see: 'The options in the subtle outlined container, with the line "Suggested answers: Tap one to send" at its top.',
-    d: [RS, ['alba', 'Option C of her three, as she updated it: as A, inside the outlined container.']],
+  { g: RG, t: 'Suggested answers in the composer, closed (B)', see: 'The same container closed: only the header "Request suggestions" with a chevron that opens it.',
+    d: [RS, ['prop', 'Her frame shows the open state; the closed state is the header alone, with the chevron turned. It is the state of the container while the keyboard of a touch screen is open, and the one the guest chooses by closing it.']],
+    fn() { suggBase({ pills: 'b', pillsUser: 'closed' }); S.msgs.push(suggAgent('a1')); } },
+  { g: RG, t: 'Suggested answers in the chat (C)', see: 'The options are part of the chat: under the last message, in the subtle outlined container with the line "Suggested answers: Tap one to send" at its top. They scroll with the conversation.',
+    d: [RS, ['alba', 'Option C of hers, made part of the chat (30 December): it is not above the message box any more, so it does not take room from the conversation while the guest types, and it goes away after a tap or after a message typed in the message box.']],
     fn() { suggBase({ pills: 'c' }); S.msgs.push(suggAgent('a1')); } }
 );
 
